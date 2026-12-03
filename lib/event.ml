@@ -246,3 +246,19 @@ let sorted_events conf base p =
   List.rev anchored
   |> List.stable_sort (compare (fun (_, (n, _, _, _, _, _, _)) -> n) fst)
   |> List.map snd
+
+let any_baptism p =
+  let blank (d, pl) = d = Date.cdate_None && Driver.Istr.is_empty pl in
+  let baptism = (Driver.get_baptism p, Driver.get_baptism_place p) in
+  let of_name name =
+    List.find_map
+      (fun e ->
+        let x = (e.epers_date, e.epers_place) in
+        if e.epers_name = name && not (blank x) then Some x else None)
+      (Driver.get_pevents p)
+  in
+  if not (blank baptism) then baptism
+  else
+    match of_name Epers_PrivateBaptism with
+    | Some x -> x
+    | None -> Option.value (of_name Epers_CivilBaptism) ~default:baptism

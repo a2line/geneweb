@@ -465,9 +465,16 @@
   the private baptism, the baptism and the civil baptism follow the
   birth in this order. A civil marriage makes the couple married, as a
   marriage does: the marriage date, place, note and source of the family
-  are taken from the first of them in the order of the events. The
-  baptism alone still gives the baptism of the person (date, place) in
-  the lists, tables and searches.
+  are taken from the first of them in the order of the events. Where
+  the baptism stands for a missing birth, without a baptism date nor
+  place the private baptism, else the civil baptism, gives it: tables of
+  ancestors, book of ancestors, missing ancestors and events, relation
+  and update graphs, advanced search on the baptism, and the baptism
+  filter and tags of the places (`m=PLACES`); the template variables
+  `any_baptism_date`, `any_baptism_place`, `has_any_baptism_date`,
+  `has_any_baptism_place`, `slash_any_baptism_date` and
+  `any_baptism_place_norm` of a person give these values. The person
+  page and the columns titled baptism keep the baptism alone.
 - `m=IM`, `m=DOC` and `m=IM_C` refuse a file of the directory of a
   person to a visitor who may not see that person, as they do for a
   file under `private/`. Wizards and friends keep full access.
