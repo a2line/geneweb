@@ -37,7 +37,9 @@ let compare_event_name name1 name2 =
 let life_events =
   [
     Epers_Birth;
+    Epers_PrivateBaptism;
     Epers_Baptism;
+    Epers_CivilBaptism;
     Epers_Death;
     Epers_Funeral;
     Epers_Cremation;
