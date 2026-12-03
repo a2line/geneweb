@@ -671,6 +671,14 @@
   place in the same way.
 - A button of the baptism adds a godfather and a godmother as witnesses
   of kind godparent; godparent relations can no longer be created.
+- The person and family forms take the full width of the window, and
+  are denser with a mouse (`pointer: fine`), keeping the larger targets
+  of touch screens. On a wide screen, the notes or the comment take a
+  second column. Each section collapses to a one-line summary of its
+  values from its header, the browser remembering the collapsed
+  sections of each form; the navigation bar expands the section it
+  leads to. The family form lists the children before the events, each
+  child on one line under column headings.
 - The person form offers the private baptism and the civil baptism,
   whose witnesses may be godparents, with the same button; the family
   form offers the civil marriage.

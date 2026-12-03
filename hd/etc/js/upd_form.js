@@ -9,6 +9,8 @@
  * A new row is cloned from <template id="tpl_<kind>">, its fields renamed
  * after its number. On submit, the rows are renumbered in page order, from
  * the base the server reads them from up to the first missing number.
+ * The sections (card_header) collapse to a one-line summary, remembered per
+ * form in the browser.
  */
 ;(function () {
   'use strict';
@@ -148,6 +150,44 @@
       option.classList.toggle('d-none', !godp));
   }
 
+  const COLLAPSED = 'upd_form.collapsed';
+
+  function collapsed() {
+    try {
+      return JSON.parse(localStorage.getItem(COLLAPSED)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Key of the section of a card_header toggle: form id and section id. */
+  const sectionKey = btn => `${btn.closest('form').id}:${btn.closest('.card-header').id}`;
+
+  /** One-line summary of a section: the filled values of its fields. */
+  const summary = card =>
+    [...card.querySelectorAll('input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea')]
+      .map(field => field.value.trim().replace(/\s+/g, ' '))
+      .filter(v => v !== '' && v !== '0')
+      .join(' · ');
+
+  /** Collapses or expands the section of a card_header toggle, saving the
+   * state unless restoring it. */
+  function setSection(btn, collapse, save = true) {
+    const header = btn.closest('.card-header');
+    const card = header.parentElement;
+    [...card.children].forEach(el => { if (el !== header) el.hidden = collapse; });
+    btn.setAttribute('aria-expanded', String(!collapse));
+    btn.querySelector('i').classList.toggle('fa-rotate-270', collapse);
+    header.querySelector('[data-section-summary]').textContent = collapse ? summary(card) : '';
+    if (!save) return;
+    const key = sectionKey(btn);
+    const keys = collapsed().filter(k => k !== key);
+    if (collapse) keys.push(key);
+    try {
+      localStorage.setItem(COLLAPSED, JSON.stringify(keys));
+    } catch { /* storage unavailable */ }
+  }
+
   function act(kind, action, btn) {
     if (action === 'add') return add(kind, btn);
     const list = listOf(KINDS[kind], btn);
@@ -170,6 +210,8 @@
   }
 
   document.addEventListener('click', ev => {
+    const section = ev.target.closest('[data-section]');
+    if (section) return setSection(section, section.getAttribute('aria-expanded') === 'true');
     const godp = ev.target.closest('[data-witness-godp]');
     if (godp) return godparents(godp);
     for (const kind in KINDS) {
@@ -238,7 +280,17 @@
     Object.entries(KINDS).forEach(([kind, k]) =>
       document.querySelectorAll(`[data-${k.list}]`).forEach(list => relabel(list, kind)));
     document.querySelectorAll(PEVENT_TYPE).forEach(setEvt);
+    const keys = collapsed();
+    document.querySelectorAll('[data-section]').forEach(btn => {
+      if (keys.includes(sectionKey(btn))) setSection(btn, true, false);
+    });
   }
+
+  // A link to a collapsed section (navigation bar) expands it.
+  window.addEventListener('hashchange', () => {
+    const btn = document.getElementById(location.hash.slice(1))?.querySelector('[data-section]');
+    if (btn?.getAttribute('aria-expanded') === 'false') setSection(btn, false);
+  });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

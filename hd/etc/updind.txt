@@ -19,7 +19,7 @@
 </head>
 <body%body_prop; id="person">
 %include;hed
-<div class="container ps-lg-0 pe-lg-3">
+<div class="container-fluid ps-lg-0 pe-lg-3">
 %message_to_wizard;
 %( do not use %include;menubar %)
 %include_menubar;
@@ -429,6 +429,8 @@
     %end;
   </div>
 
+  <div class="row g-3">
+  <div class="col-xxl-8">
   <div class="card">
     <h2 class="card-header%if;(mrg=1) mt-5%end;">%nn;
       %if;(mrg=1)[*merge::person/persons]1%nn;
@@ -871,6 +873,8 @@
     </div>
   </div>
 
+  </div>
+  <div class="col-xxl-4">
   <div class="card">
     %apply;card_header("notes","note/notes")
     <div class="d-inline-flex flex-column">
@@ -878,7 +882,7 @@
         %include;toolbar
       </div>
       <div class="row">
-        <div class="d-flex flex-column col-9">
+        <div class="d-flex flex-column col-12 col-lg-9 col-xxl-12">
           <textarea class="form-control insert-character-target no-clear-button ms-2" id="notes_comments" name="notes" rows="16">%notes;</textarea>%sq;
           <button type="submit" class="btn btn-outline-primary btn-lg mx-auto py-3 px-5 my-3" title="[*validate/delete]0" aria-label="[*validate/delete]0">
             <span class="fw-bold text-uppercase">[*validate/delete]0</span><i class="fa fa-share fa-rotate-180 fa-fw ms-2" aria-hidden="true"></i>
@@ -889,6 +893,8 @@
         </div>
       </div>
     </div>
+  </div>
+  </div>
   </div>
 %apply;witness_template()
 <template id="tpl_event">%apply;one_pevent("99999")</template>
