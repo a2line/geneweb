@@ -5985,6 +5985,15 @@ pt: reduzir os implexos
 sv: slå ihop implex
 tr: implex daraltma
 
+    collapse or expand all sections
+de: alle Abschnitte ein- oder ausklappen
+en: collapse or expand all sections
+es: plegar o desplegar todas las secciones
+fr: replier ou déplier toutes les sections
+it: comprimere o espandere tutte le sezioni
+nl: alle secties in- of uitklappen
+pt: recolher ou expandir todas as secções
+
     color
 af: kleur
 bg: цвят

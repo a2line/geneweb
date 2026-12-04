@@ -3024,7 +3024,7 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
 @media (pointer: fine) {
   :is(#updind, #updfam) .mb-3 { margin-bottom: .5rem !important; }
   :is(#updind, #updfam) hr { margin-block: .5rem; }
-  :is(#updind, #updfam) :is(.form-control, .form-select, .col-form-label) {
+  :is(#updind, #updfam) :is(.form-control, .form-select, .col-form-label, .input-group > .btn) {
     padding-block: .2rem;
   }
   :is(#updind, #updfam) .btn-sm { padding-block: .1rem; }
@@ -3061,4 +3061,18 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
 /* Checkboxes and radios: a border contrasted on a light background. */
 .form-check-input {
   border-color: var(--bs-secondary-color);
+}
+
+/* Frameless buttons of the forms: a visible hover and keyboard focus. */
+#updform .btn:is(.link-primary, .link-secondary, .link-danger):is(:hover, :focus-visible) {
+  background-color: var(--bs-secondary-bg);
+}
+#updform .btn:is(.link-primary, .link-secondary, .link-danger):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* Tooltips: text aligned at the start, as most of them are sentences. */
+.tooltip-inner {
+  text-align: start;
 }

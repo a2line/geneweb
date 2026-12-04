@@ -199,7 +199,7 @@
                 sn.value = p.sn;
                 oc.value = p.oc;
                 const sex = oc.closest('.sex-occ')?.querySelector('select');
-                if (sex) sex.value = ['M', 'F', 'N'][p.sex] ?? 'N';
+                if (sex && p.sex !== undefined) sex.value = ['M', 'F', 'N'][p.sex];
                 inputs.forEach(el => el.dispatchEvent(new Event('change')));
                 if (gate) {
                     gate.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + p.oc;

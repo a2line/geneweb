@@ -79,7 +79,7 @@
       field: /^(ch)(\d+)(?!\d)/
     }
   };
-  const ACTIONS = ['add', 'up', 'del'];
+  const ACTIONS = ['add', 'up', 'down', 'del'];
   const WITNESS_FIELD = /^e(\d+)_witn(\d+)(?!\d)/;
 
   const rows = (list, kind) => list.querySelectorAll(`:scope > [data-${kind}]`);
@@ -104,6 +104,8 @@
       }
       const up = row.querySelector(`[data-${kind}-up]`);
       if (up) up.hidden = i === 0;
+      const down = row.querySelector(`[data-${kind}-down]`);
+      if (down) down.hidden = i === all.length - 1;
       const ins = KINDS[kind].head && row.querySelector(`[data-${kind}-add]`);
       if (ins) ins.hidden = i === 0;
     });
@@ -121,7 +123,7 @@
     window.autosize?.(row.querySelectorAll('textarea'));
     window.setupFloatingPlaceholders?.(row);
     row.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el =>
-      window.bootstrap?.Tooltip.getOrCreateInstance(el, { container: 'body' }));
+      window.bootstrap?.Tooltip.getOrCreateInstance(el, { container: 'body', trigger: 'hover' }));
   }
 
   function add(kind, btn, focus = true) {
@@ -191,12 +193,21 @@
   /** Key of the section of a card_header toggle: form id and section id. */
   const sectionKey = btn => `${btn.closest('form').id}:${btn.closest('.card-header').id}`;
 
-  /** One-line summary of a section: the filled values of its fields. */
-  const summary = card =>
-    [...card.querySelectorAll('input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea')]
-      .map(field => field.value.trim().replace(/\s+/g, ' '))
-      .filter(v => v !== '' && v !== '0')
-      .join(' · ');
+  /** One-line summary of a section: the filled values of its fields, a
+   * surname following its first name without separator. */
+  function summary(card) {
+    const parts = [];
+    let fn = null;
+    card.querySelectorAll('input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea')
+      .forEach(field => {
+        const v = field.value.trim().replace(/\s+/g, ' ');
+        if (v === '' || v === '0') return;
+        if (fn !== null && field.name === fn + '_sn') parts.push(parts.pop() + ' ' + v);
+        else parts.push(v);
+        fn = field.name.endsWith('_fn') ? field.name.slice(0, -3) : null;
+      });
+    return parts.join(' · ');
+  }
 
   /** Collapses or expands the section of a card_header toggle, saving the
    * state unless restoring it. */
@@ -220,11 +231,13 @@
     if (action === 'add') return add(kind, btn);
     const list = listOf(KINDS[kind], btn);
     const row = btn.closest(`[data-${kind}]`);
-    if (action === 'up') {
-      const prev = row.previousElementSibling;
-      if (prev?.hasAttribute('data-' + kind)) prev.before(row);
+    if (action === 'up' || action === 'down') {
+      const other = action === 'up' ? row.previousElementSibling : row.nextElementSibling;
+      if (other?.hasAttribute('data-' + kind)) {
+        if (action === 'up') other.before(row); else other.after(row);
+      }
       relabel(list, kind);
-      btn.focus();
+      (btn.hidden ? row.querySelector(`[data-${kind}-${action === 'up' ? 'down' : 'up'}]`) : btn).focus();
     } else {
       const target = row.nextElementSibling?.querySelector(`[data-${kind}-del]`)
         || list.parentElement.querySelector(`[data-${kind}-add]`);
@@ -237,6 +250,12 @@
   document.addEventListener('click', ev => {
     const section = ev.target.closest('[data-section]');
     if (section) return setSection(section, section.getAttribute('aria-expanded') === 'true');
+    // the button of the navigation bar collapses all the sections, else expands them
+    if (ev.target.closest('[data-sections]')) {
+      const all = [...document.querySelectorAll('[data-section]')];
+      const collapse = all.some(btn => btn.getAttribute('aria-expanded') === 'true');
+      return all.forEach(btn => setSection(btn, collapse));
+    }
     const godp = ev.target.closest('[data-witness-godp]');
     if (godp) return godparents(godp);
     for (const kind in KINDS) {
@@ -252,7 +271,7 @@
   document.addEventListener('change', ev => {
     if (ev.target.matches(PEVENT_TYPE)) setEvt(ev.target);
   });
-  // A sex letter sets the sex selector and goes on to the first name;
+  // A sex letter sets the sex selector and goes on to the next field;
   // the number field keeps only digits.
   document.addEventListener('beforeinput', ev => {
     const input = ev.target;
@@ -264,7 +283,7 @@
       : { '?': 'N', n: 'N', m: 'M', h: 'M', f: 'F', w: 'F' }[l];
     if (!sex) return;
     input.nextElementSibling.value = sex;
-    document.getElementById(input.dataset.sexOcc + '_fn')?.focus();
+    document.getElementById(input.dataset.sexOcc)?.focus();
   });
 
   /** Kind → map from "<list key>:<number>" to the number in page order. */

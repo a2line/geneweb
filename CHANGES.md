@@ -672,39 +672,46 @@
   (`upd_form.js`).
 - The events of the person and family forms are added in place, from a
   button of the header of their section, which counts them from 2, and
-  moved up with their witnesses from a button after their number; an
+  moved up or down with their witnesses from buttons after their number; an
   event is still removed by choosing "delete" in its selector. The
   person form opens with an empty event when it has none. The events
   are renumbered in page order on submit, the birth, baptism, death and
   burial ones of the person form included.
 - The titles and the relations of the person form are added and moved
-  up in place in the same way, an emptied one being ignored; its
+  in place in the same way, an emptied one being ignored; its
   qualifiers and aliases are numbered and added from a button beside
   each, an empty one being ignored.
-- The children of the family form are added, moved up and removed in
-  place in the same way.
+- The children of the family form are added from the header of their
+  section, moved up or down and removed in place, each with the number
+  and sex field of the witnesses.
 - A button of the baptism adds a godfather and a godmother as witnesses
   of kind godparent; godparent relations can no longer be created.
 - The person and family forms keep Bootstrap's xl width on wider
   screens, and are denser with a mouse (`pointer: fine`), keeping the
   larger targets of touch screens. A rule separates the consecutive
   events, witnesses, titles, relations and children only, and the
-  buttons of the rows lose their frame. Each section collapses to a
-  one-line summary of its values from its header, the browser
-  remembering the collapsed sections of each form; the navigation bar,
-  as wide as the form, expands the section it leads to. The links
+  buttons of the rows lose their frame, keeping a visible hover and
+  focus. Each section but the notes collapses to a one-line summary of
+  its values from its whole header, the browser remembering the
+  collapsed sections of each form; the navigation bar, as wide as the
+  form, expands the section it leads to, and its button collapses or
+  expands them all. The links
   modifying a person open it in a new tab, the form staying open. The
   person form loses its line of other actions (picture, merge, delete),
-  in its menu bar, and its submit button follows the notes, outside
-  their section. The father and the mother of a relation are marked
-  "(him)" and "(her)" and by a colored border. The family form lists the children before the events, each
-  child on one line under column headings.
+  in its menu bar, and the submit button of both forms follows the
+  notes, as high as the special characters beside them. The father and
+  the mother of a relation are marked "(him)" and "(her)" and by a
+  colored border. The family form lists the children before the events,
+  each child on one line under column headings, and its "no sexes
+  check" box shares the line of its first submit button.
 - A witness takes two lines instead of four: its number, link or
   create selector, kind and buttons, then its number and sex, its first
   name and its surname. As in templm, a sex letter typed in the number
   field sets the sex selector beside it and goes on to the first name,
-  both fields colored after the sex, a tooltip explaining it; the person
-  picker fills the number, 0 included, and the sex. The dates of birth and death of a
+  both fields colored after the sex, a tooltip on hover explaining it;
+  the person picker fills the number, 0 included, and the sex. The
+  person form groups its number and sex the same way, the sex radios
+  removed. The tooltips align their text at the start. The dates of birth and death of a
   person to create show the expected digits (`JJ/MM/AAAA`) instead of
   unit labels, kept for screen readers, so that the place and subplace
   get more room; the tooltip of the year lists its precision prefixes
