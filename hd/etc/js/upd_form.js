@@ -86,13 +86,26 @@
   const listOf = (k, btn) => btn.closest(`[data-${k.list}]`)
     || btn.closest('[data-event], .card').querySelector(`[data-${k.list}]`);
 
+  /** Numbers the rows of a list, in their labels, the floating placeholders
+   * repeating them and, from 2, the header of their section. */
   function relabel(list, kind) {
-    rows(list, kind).forEach((row, i) => {
+    const all = rows(list, kind);
+    all.forEach((row, i) => {
       const num = row.querySelector(`[data-${kind}-num]`);
-      if (num) num.textContent = i + 1;
+      if (num) {
+        num.textContent = i + 1;
+        const label = num.closest('label');
+        if (label?.control?.classList.contains('placeholder-label')) {
+          label.control.parentElement.querySelector('.floating-placeholder')
+            ?.replaceChildren(label.textContent.trim());
+        }
+      }
       const up = row.querySelector(`[data-${kind}-up]`);
       if (up) up.hidden = i === 0;
     });
+    const count = list.closest('.card')
+      ?.querySelector(`:scope > .card-header:has([data-${kind}-add]) [data-section-count]`);
+    if (count) count.textContent = all.length > 1 ? ` (${all.length})` : '';
   }
 
   /** Field behaviours bound at page load, for a row added later. */
@@ -105,7 +118,7 @@
     window.setupFloatingPlaceholders?.(row);
   }
 
-  function add(kind, btn) {
+  function add(kind, btn, focus = true) {
     const k = KINDS[kind];
     const list = listOf(k, btn);
     const n = k.number ? k.number(list) : next(rows(list, kind), kind);
@@ -128,7 +141,7 @@
     relabel(list, kind);
     k.added?.(list, row);
     bind(row);
-    (k.focus ? k.focus(row) : row.querySelector('input[type="text"]'))?.focus();
+    if (focus) (k.focus ? k.focus(row) : row.querySelector('input[type="text"]'))?.focus();
     return row;
   }
 
@@ -300,6 +313,10 @@
     Object.entries(KINDS).forEach(([kind, k]) =>
       document.querySelectorAll(`[data-${k.list}]`).forEach(list => relabel(list, kind)));
     document.querySelectorAll(PEVENT_TYPE).forEach(setEvt);
+    // an empty event invites to type one, the header button adding the next
+    document.querySelectorAll('.card-header [data-event-add]').forEach(btn => {
+      if (!rows(listOf(KINDS.event, btn), 'event').length) add('event', btn, false);
+    });
     const keys = collapsed();
     document.querySelectorAll('[data-section]').forEach(btn => {
       if (keys.includes(sectionKey(btn))) setSection(btn, true, false);

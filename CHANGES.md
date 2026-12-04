@@ -671,10 +671,11 @@
   remove it, and the witnesses are renumbered in page order on submit
   (`upd_form.js`).
 - The events of the person and family forms are added in place, from a
-  button of the header of their section, and moved up with their
-  witnesses from a button before their number; an event is still
-  removed by choosing "delete" in its selector. The events are
-  renumbered in page order on submit, the birth, baptism, death and
+  button of the header of their section, which counts them from 2, and
+  moved up with their witnesses from a button after their number; an
+  event is still removed by choosing "delete" in its selector. The
+  person form opens with an empty event when it has none. The events
+  are renumbered in page order on submit, the birth, baptism, death and
   burial ones of the person form included.
 - The titles and the relations of the person form are added and moved
   up in place in the same way, an emptied one being ignored; its
@@ -687,10 +688,16 @@
 - The person and family forms keep Bootstrap's xl width on wider
   screens, and are denser with a mouse (`pointer: fine`), keeping the
   larger targets of touch screens. A rule separates the consecutive
-  events, witnesses, titles, relations and children only. Each section collapses to a one-line summary of its
-  values from its header, the browser remembering the collapsed
-  sections of each form; the navigation bar expands the section it
-  leads to. The family form lists the children before the events, each
+  events, witnesses, titles, relations and children only, and the
+  buttons of the rows lose their frame. Each section collapses to a
+  one-line summary of its values from its header, the browser
+  remembering the collapsed sections of each form; the navigation bar,
+  as wide as the form, expands the section it leads to. The links
+  modifying a person open it in a new tab, the form staying open. The
+  person form loses its line of other actions (picture, merge, delete),
+  in its menu bar, and its submit button follows the notes, outside
+  their section. The father and the mother of a relation are marked
+  "(him)" and "(her)" and by a colored border. The family form lists the children before the events, each
   child on one line under column headings.
 - A witness takes two lines instead of four: its number, link or
   create selector, kind and buttons, then its number and sex, its first

@@ -813,7 +813,8 @@ document.addEventListener('shown.bs.modal', function(event) {
 <script>
 %( Floating placeholders for the textual inputs of root, once per input:
    upd_form.js calls it on the rows it adds. A placeholder repeating the
-   visible label of its input is shown only floating. %)
+   visible label of its input is shown only floating, as the label with its
+   number (upd_form.js keeps it). %)
 function setupFloatingPlaceholders(root = document) {
   const inputs = root.querySelectorAll('input[type="text"][placeholder], input[type="number"][placeholder], input[type="search"][placeholder], textarea[placeholder]');
 
@@ -845,7 +846,8 @@ function setupFloatingPlaceholders(root = document) {
 
     const placeholder = document.createElement('span');
     placeholder.className = 'floating-placeholder';
-    placeholder.textContent = input.placeholder;
+    placeholder.textContent = input.classList.contains('placeholder-label')
+      ? label.textContent.trim() : input.placeholder;
     wrapper.appendChild(placeholder);
 
     input.addEventListener('focus', () => placeholder.classList.add('active'));

@@ -18341,35 +18341,6 @@ no: til ordinasjonen
 pl: święceń
 ru: рукоположения
 
-    other action
-af: ander stappe
-bg: други действия
-co: altra azzione
-cs: další akce
-da: anden handling
-de: andere Aktion
-en: other action
-eo: alia ago
-es: otra acción
-et: muud toimingud
-fi: muut toimet
-fr: autre action
-is: aðrar aðgerðir
-it: altra azione
-lv: cita darbība
-nl: andere acties
-no: andre tiltak
-oc: autra accion
-pl: inne działania
-pt: outra ação
-ro: alte măsuri
-ru: другие действия
-sk: ďalšie akcie
-sl: druge dejavnosti
-sv: andra åtgärder
-tr: diğer eylem
-zh: 其他行動
-
     other base
 co: altra basa
 de: andere Datenbank

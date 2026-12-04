@@ -35,7 +35,7 @@
 %include;upd_utils
 %define;nav()
   <div class="container fixed-top">
-    <nav class="navbar navbar-light justify-content-center mx-2" id="banner">
+    <nav class="navbar navbar-light justify-content-center" id="banner">
       <nav class="nav nav-pills nav-fill gap-3">
         %apply;nav_item("family","person","person-dress","md",[*spouse/spouses]1)
         %apply;nav_item("events","graduation-cap","","md",[*event/events]1)
@@ -142,7 +142,7 @@
 %define;one_fevent(xcnt)
   <div data-event="xcnt">
   <div class="row g-2 align-items-center">
-    <h5 class="col-form-label col-sm-2 mb-0 text-uppercase d-flex align-items-center gap-2">%apply;row_up("event")<label for="fevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label></h5>
+    <h5 class="col-form-label col-sm-2 mb-0 text-uppercase d-flex align-items-center gap-2"><label for="fevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label>%apply;row_up("event")</h5>
     <div class="col-auto">
       %apply;selector_fevent(xcnt)
     </div>
@@ -237,7 +237,7 @@
 
   <div class="card mt-1">
     %apply;card_header("spouses","spouse/spouses")
-    <div class="card-body py-1">
+    <div class="card-body py-1 m-2">
       <div class="row">
           %foreach;parent;
             %let;os;%parent.sexes;%in;
@@ -309,7 +309,7 @@
     </div>
     <div id="chxcnt_p_selct_mod" class="col-auto">
       %if;(xx.index!="-1")
-        <a href="%prefix_base_password;m=MOD_IND&%xx.access;" title="[*modify::person/persons]0 %xx.first_name;%if;(xx.occ!="").%xx.occ%end; %xx.surname;">%nn;
+        <a href="%prefix_base_password;m=MOD_IND&%xx.access;" target="_blank" title="[*modify::person/persons]0 %xx.first_name;%if;(xx.occ!="").%xx.occ%end; %xx.surname;">%nn;
           <i class="fa fa-user-pen fa-fw %if;(xx.sex=1)fe%end;male" aria-hidden="true"></i>%nn;
           <span class="visually-hidden">[*modify::person/persons]0 %xx.first_name; %xx.surname;</span></a>
       %end;
@@ -323,7 +323,7 @@
 
   <div class="card mt-1">
     %apply;card_header("children","child/children")
-    <div class="card-body py-1">
+    <div class="card-body py-1 m-2">
       <div class="row g-2 d-none d-md-flex small text-body-secondary" aria-hidden="true">
         <div class="col-auto invisible">00</div>
         <div class="col-md-2">[*link]0 / [*create]0</div>
@@ -343,7 +343,7 @@
 
   <div class="card mt-1">
     %apply;card_header_add("events","event/events","event","event/events")
-    <div class="card-body py-1">
+    <div class="card-body py-1 m-2">
       <div data-events>
         %if;has_fevents;
           %foreach;fevent;
@@ -360,7 +360,7 @@
   <div class="card mt-1">
     %apply;card_header("sources","source/sources")
     <input type="hidden" name="dsrc" id="dsrc" value="">
-    <div class="card-body py-1">
+    <div class="card-body py-1 m-2">
       <div class="row">
         <label for="psrc" class="col-sm-2 col-form-label">[[*person/persons]1]</label>
         <div class="col-sm-10">
