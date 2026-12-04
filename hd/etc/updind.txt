@@ -28,8 +28,8 @@
 %define;nav()
   <div class="container fixed-top ps-lg-0 pe-lg-3">
     <nav class="navbar navbar-light justify-content-center" id="banner">
-      <nav class="nav nav-pills nav-fill gap-3">
-        %apply;nav_item("person","user","","lg",[*person/persons]0)
+      <nav class="nav nav-pills nav-fill gap-3 mx-auto">
+        %apply;nav_item("identity","user","","lg",[*person/persons]0)
         %apply;nav_item("birth","cake-candles","","md",[*birth])
         %apply;nav_item("baptism","dove","","md",[*baptism])
         %apply;nav_item("death","cross","","md",[*death])
@@ -239,14 +239,7 @@
         </div>
       </div>
     %end;
-    <table style="border-width:1px;display:none;width:700px">
-      <tr>
-        <td><label for="e_namexcnt">[*event/events]0</label></td>
-        <td>
-          <input type="text" name="e_namexcnt" size="30" value="%event.e_name;" id="e_namexcnt">
-        </td>
-      </tr>
-    </table>
+    <input type="hidden" name="e_namexcnt" value="%event.e_name;" id="e_namexcnt">
     <div class="row mt-2">
       <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
       <div class="col-sm-10">
@@ -321,35 +314,29 @@
       </div>
     </div>
   %end;
-  %if;("evt_name" = "#buri" or "evt_name" = "#crem")
+  %if;("evt_name" = "#buri" or "evt_name" = "#crem" or "evt_name" = "buri_or_crem")
     <div class="row">
       <label for="buri_selectxcnt" class="col-sm-2 col-form-label"></label>
       <div class="col col-sm-auto">
         <select class="form-select" id="buri_selectxcnt" onchange="change_buri('xcnt')">
-          <option value="">-</option>
-          <option value="evt_name">%if;("evt_name" = "#buri")[*buried]2%else;[*cremated]2%end;</option>
+          <option value=""%if;("evt_name" = "") selected %end;>-</option>
+          <option value="#buri"%if;("evt_name" = "#buri") selected %end;>[*buried]2</option>
+          <option value="#crem"%if;("evt_name" = "#crem") selected %end;>[*cremated]2</option>
         </select>
       </div>
     </div>
   %end;
-  <table style="border-width:1px;display:none;width:700px">
-    <tr>
-      <td><label for="e_namexcnt">[*event/events]0</label></td>
-      <td>
-        <input type="text" name="e_namexcnt" size="30" id="e_namexcnt"
-         value="%if;("evt_name" != "#buri" and "evt_name" != "#crem" and ("evt_name" != "#deat" or (not not_dead and not dont_know_if_dead)))evt_name%end;">
-      </td>
-    </tr>
-  </table>
+  <input type="hidden" name="e_namexcnt" id="e_namexcnt"
+    value="%if;("evt_name" != "buri_or_crem" and ("evt_name" != "#deat" or (not not_dead and not dont_know_if_dead)))evt_name%end;">
   <div class="row mt-2">
     <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
     <div class="col-sm-10">
-      %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "#buri" or "evt_name" = "#crem")onfocus='set_buri(xcnt)'%end;%and;%end;
+      %apply;place_input%with;e_placexcnt%and;%if;("evt_name" = "#deat")onfocus='set_death_focus(xcnt)'%elseif;("evt_name" = "buri_or_crem")onfocus='set_buri(xcnt)'%end;%and;%end;
     </div>
   </div>
   %if;("evt_name"="#deat")
     %apply;date([*date/dates]0, "e_datexcnt", "event_date", "onfocus='set_death_focus(xcnt)'")
-  %elseif;("evt_name"="#buri" or "evt_name"="#crem")
+  %elseif;("evt_name"="buri_or_crem")
     %apply;date([*date/dates]0, "e_datexcnt", "event_date", "onfocus='set_buri(xcnt)'")
   %else;
     %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")
@@ -357,13 +344,13 @@
   <div class="row mt-2">
     <label for="e_notexcnt" class="col-sm-2 col-form-label">[*note/notes]1</label>
     <div class="col-sm-10">
-       <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;%if;("evt_name" = "#buri" or "evt_name" = "#crem") onfocus='set_buri(xcnt)'%end;></textarea>
+       <textarea class="form-control" name="e_notexcnt" id="e_notexcnt" rows="1" placeholder="[*note/notes]1" %l_on1s;%if;("evt_name" = "buri_or_crem") onfocus='set_buri(xcnt)'%end;></textarea>
     </div>
   </div>
   <div class="row mt-1">
     <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
     <div class="col d-flex align-items-center gap-1">
-      <input type="text" class="form-control" name="e_srcxcnt" value="" id="e_srcxcnt" placeholder="[*source/sources]0"%if;("evt_name" = "#buri" or "evt_name" = "#crem") onfocus='set_buri(xcnt)'%end;>
+      <input type="text" class="form-control" name="e_srcxcnt" value="" id="e_srcxcnt" placeholder="[*source/sources]0"%if;("evt_name" = "buri_or_crem") onfocus='set_buri(xcnt)'%end;>
       %apply;witness_add("evt_name")
     </div>
   </div>
@@ -429,11 +416,12 @@
     %end;
   </div>
 
+  <h2%if;(mrg=1) class="mt-5"%end;>%nn;
+    %if;(mrg=1)[*merge::person/persons]1%nn;
+    %else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;
+  </h2>
   <div class="card mt-1">
-    <h2 class="card-header border-0 pb-0%if;(mrg=1) mt-5%end;">%nn;
-      %if;(mrg=1)[*merge::person/persons]1%nn;
-      %else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;
-    </h2>
+    %apply;card_header("identity",[*person/persons]0)
     <div class="card-body py-1 m-2">
       <div class="row">
         <label for="first_name" class="col-sm-2 col-form-label">[*first name/first names]0</label>
@@ -446,20 +434,18 @@
         </div>
       </div>
       <div class="row">
-        <label for="surname" class="col-sm-2 col-form-label">[*surname/surnames]0</label>
-        <div class="col-sm-6">
-          <input type="text" class="form-control" name="surname" maxlength="200" value="%surname;" id="surname" placeholder="[*surname/surnames]0"%datalist_snames;>
-        </div>
-      </div>
-      <div class="row">
         <div class="col-sm-8">
           <div class="row">
-            <label for="public_name" class="col-sm-3 col-form-label">[*public name]</label>
+            <label for="surname" class="col-sm-3 col-form-label">[*surname/surnames]0</label>
             <div class="col-sm-9">
+              <input type="text" class="form-control" name="surname" maxlength="200" value="%surname;" id="surname" placeholder="[*surname/surnames]0"%datalist_snames;>
+            </div>
+            <label for="public_name" class="col-sm-3 col-form-label mt-1">[*public name]</label>
+            <div class="col-sm-9 mt-1">
               <input type="text" class="form-control" name="public_name" value="%public_name;" id="public_name" placeholder="[*public name]"%datalist_pub_names;>
             </div>
-            <label for="image" class="col-sm-3 col-form-label mt-3">[*image/images]0</label>
-            <div class="col-sm-9 mt-3">
+            <label for="image" class="col-sm-3 col-form-label mt-1">[*image/images]0</label>
+            <div class="col-sm-9 mt-1">
               <input type="text" class="form-control" name="image" value="%image;" id="image" placeholder="[*image/images]0">
             </div>
           </div>
@@ -556,7 +542,7 @@
   </div>
 
   <div class="card mt-1">
-    %apply;card_header("birth","birth")
+    %apply;card_header("birth",[*birth]1)
     <div class="card-body py-1 m-2">
       <div class="d-none">
         [*born]2…
@@ -578,7 +564,7 @@
   </div>
 
   <div class="card mt-1">
-    %apply;card_header("baptism","baptism")
+    %apply;card_header("baptism",[*baptism]1)
     <div class="card-body py-1 m-2">
       <div class="d-none">
         [*baptized]2…
@@ -600,7 +586,7 @@
   </div>
 
   <div class="card mt-1">
-    %apply;card_header("death","death")
+    %apply;card_header("death",[*death]1)
     <div class="card-body py-1 m-2">
       <div class="d-none">
         <table style="border-width:1px;width:700px">
@@ -656,7 +642,7 @@
   </div>
 
   <div class="card mt-1">
-    %apply;card_header("burial","burial")
+    %apply;card_header("burial",[*burial]1)
     <div class="card-body py-1 m-2">
       <div class="d-none">
         <table style="border-width:1px;width:700px">
@@ -683,23 +669,21 @@
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#buri")
         %end;
-      %else;
-        %apply;one_empty_specific_pevent%with;%next_pevent;%and;#buri%end;
-        %incr_next_pevent;
       %end;
       %if;has_pevent_cremation;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#crem")
         %end;
-      %else;
-        %apply;one_empty_specific_pevent%with;%next_pevent;%and;#crem%end;
+      %end;
+      %if;(not has_pevent_burial and not has_pevent_cremation)
+        %apply;one_empty_specific_pevent%with;%next_pevent;%and;buri_or_crem%end;
         %incr_next_pevent;
       %end;
     </div>
   </div>
 
   <div class="card mt-1">
-    %apply;card_header_add("events","event/events","event","event/events")
+    %apply;card_header_add("events",[*event/events]1,"event","event/events")
     <div class="card-body py-1 m-2">
       <div data-events>
         %foreach;pevent;
@@ -711,7 +695,7 @@
 
 %define;relation_type(xx)
   <div class="row">
-    <h5 class="col-sm-2 col-form-label mb-0 d-flex align-items-center gap-2"><label for="rxx_type" class="mb-0">[*relation/relations]0 <span data-relation-num>xx</span></label>%apply;row_up("relation")%apply;row_down("relation")</h5>
+    <h5 class="col-sm-2 col-form-label mb-0 d-flex align-items-center gap-2 ms-2"><label for="rxx_type" class="mb-0 ms-1">[*relation/relations]0 <span data-relation-num>xx</span></label>%apply;row_up("relation")%apply;row_down("relation")</h5>
     <div class="col-sm-auto">
       <select class="form-select" name="rxx_type" id="rxx_type">
         <option value="Undef"%if;relation.rt_empty; selected%end;>-</option>
@@ -776,7 +760,7 @@
 %end;
 
   <div class="card mt-1">
-    %apply;card_header_add("relations","relation/relations","relation","relation/relations")
+    %apply;card_header_add("relations",[*relation/relations]1,"relation","relation/relations")
     <div class="card-body py-1 m-2">
       <div data-relations>
         %if;has_relations;
@@ -824,7 +808,7 @@
 %end;
 
   <div class="card mt-1">
-    %apply;card_header_add("titles","title/titles","title","title/titles")
+    %apply;card_header_add("titles",[*title/titles]1,"title","title/titles")
     <div class="card-body py-1 m-2">
       <div data-titles>
         %if;has_titles;
@@ -839,7 +823,7 @@
   </div>
 
   <div class="card mt-1">
-    <h3 class="card-header p-1 text-center fs-4 fw-normal" id="notes">[*note/notes]1</h3>
+    <h3 class="card-header p-1 text-center fs-4 fw-normal" id="notes">[*individual notes]</h3>
     <div class="card-body py-1 m-2">
       <div class="py-1">
         %include;toolbar

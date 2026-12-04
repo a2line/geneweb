@@ -16,10 +16,10 @@
   %elseif;(evar.m="ADD_PAR" or evar.m="ADD_PAR_OK")
     [*add::parents] %foreach;child;%child.first_name;%if;(child.occ!="").%child.occ;%end; %child.surname;%end;
   %elseif;(evar.m="MOD_FAM" or evar.m="MOD_FAM_OK")
-    [*modify::family/families]0 %apply;family_id()
+    [*modify::family/families]0[:] %apply;family_id()
   %elseif;(evar.m="MRG_DUP_FAM_Y_N" or evar.m="MRG_FAM" or
            evar.m="MRG_FAM_OK" or evar.m="MRG_MOD_FAM_OK")
-    [*merge::family/families]1 %apply;family_id()
+    [*merge::family/families]1[:] %apply;family_id()
   %end;
 %end;
   <title>%apply;page_title()</title>
@@ -36,12 +36,12 @@
 %define;nav()
   <div class="container fixed-top">
     <nav class="navbar navbar-light justify-content-center" id="banner">
-      <nav class="nav nav-pills nav-fill gap-3">
+      <nav class="nav nav-pills nav-fill gap-3 mx-auto">
         %apply;nav_item("family","person","person-dress","md",[*spouse/spouses]1)
         %apply;nav_item("events","graduation-cap","","md",[*event/events]1)
         %apply;nav_item("children","child","","md",[*child/children]1)
         %apply;nav_item("sources","star","","lg",[*source/sources]1)
-        %apply;nav_item("comments","file-lines","","lg",[*comment]1)
+        %apply;nav_item("comments","file-lines","","lg",[*note/notes]1)
       </nav>
       <button type="button" class="btn btn-sm link-secondary position-absolute top-50 end-0 translate-middle-y me-2" data-sections
         title="[*collapse or expand all sections]" aria-label="[*collapse or expand all sections]">%nn;
@@ -164,9 +164,9 @@
   %apply;date([*date/dates]0, "e_datexcnt", "event_date", "")
   <div class="row mt-2">
     <label for="e_notexcnt" class="col-sm-2 col-form-label">[*note/notes]1</label>
-    <div class="col-sm-10 d-inline-flex align-items-start">
+    <div class="col-sm-10 d-flex gap-1">
       %if;(event.e_name="#marr" and event.e_note="" and comment!="" and not ("ADD" in e.m))
-        <a type="button" class="btn btn-warning transfer-btn col-form-label fw-bold font-monospace me-1"
+        <a type="button" class="btn btn-warning btn-sm transfer-btn d-flex align-items-center fw-bold font-monospace"
           title="[*move union comments to notes]">┎></a>
       %end;
       <textarea class="form-control" name="e_notexcnt" rows="1" id="e_notexcnt"
@@ -192,7 +192,7 @@
   </div>
 %end;
 
-<h1%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") class="mt-5"%end;>%apply;page_title()</h1>
+<h2%if;((evar.m="ADD_FAM" or evar.m="ADD_FAM_OK") and evar.ip="") class="mt-5"%end;>%apply;page_title()</h2>
 %let;l_on1s;onkeydown="if (event.keyCode == 13) if (!event.shiftKey) javascript:document.upd.submit()"%in;
 %define;ev(vv,xx)%e.ins_vvxx_n;%end;
 <form method="post" action="%action;" id="updfam"
@@ -239,7 +239,7 @@
   </p>
 
   <div class="card mt-1">
-    %apply;card_header("spouses","spouse/spouses")
+    %apply;card_header("spouses",[*spouse/spouses]1)
     <div class="card-body py-1 m-2">
       <div class="row">
           %foreach;parent;
@@ -271,7 +271,7 @@
   <div data-child="xcnt">
   <div class="row g-2 align-items-center">
     <h5 class="col-auto col-form-label mb-0"><span class="visually-hidden">[*child/children]0 </span><span data-child-num>xcnt</span></h5>
-    <div class="col-12 col-md-2">
+    <div class="col-12 col-md-auto">
       <div class="input-group flex-nowrap">
         <select class="form-select" name="chxcnt_p" id="chxcnt_p_selct" aria-label="[*link]0 / [*create]0"%if;(xx.index!="-1") data-pnoc-checked="%xx.first_name;|%xx.surname;|%if;(xx.occ!="" and xx.occ!="0")%xx.occ;%else;0%end;"%end;>
           <option value="link"%if;(xx.create="link") selected%end;>[*link]0</option>
@@ -283,18 +283,20 @@
     <div class="col-5 col-md-2">
       %apply;sex_occ_of("chxcnt","xx")
     </div>
-    <div class="col-12 col-md d-flex align-items-center gap-1">
+    <div class="col-12 col-md">
       <label for="chxcnt_fn" class="visually-hidden">[*first name/first names]0</label>
       <input class="form-control" type="text" name="chxcnt_fn" value="%xx.first_name;" id="chxcnt_fn" placeholder="[*first name/first names]0"%datalist_fnames;>
+    </div>
+    <div class="col-12 col-md child-sn">
       <label for="chxcnt_sn" class="visually-hidden">[*surname/surnames]0</label>
       <input class="form-control" type="text" name="chxcnt_sn" value="%xx.surname;" id="chxcnt_sn" placeholder="%father.surname;"%datalist_snames;>
-      <span id="chxcnt_p_selct_mod" class="flex-shrink-0">
+    </div>
+    <div class="col-auto" id="chxcnt_p_selct_mod">
       %if;(xx.index!="-1")
         <a href="%prefix_base_password;m=MOD_IND&%xx.access;" target="_blank" title="[*modify::person/persons]0 %xx.first_name;%if;(xx.occ!="0").%xx.occ;%end; %xx.surname;">%nn;
           <i class="fa fa-user-pen fa-fw %if;(xx.sex=1)fe%end;male" aria-hidden="true"></i>%nn;
           <span class="visually-hidden">[*modify::person/persons]0 %xx.first_name; %xx.surname;</span></a>
       %end;
-      </span>
     </div>
     %apply;row_tools("child")
   </div>
@@ -303,13 +305,24 @@
 %end;
 
   <div class="card mt-1">
-    %apply;card_header_add("children","child/children","child","child/children")
-    <div class="card-body py-1 m-2">
-      <div class="row g-2 d-none d-md-flex small text-body-secondary" aria-hidden="true">
-        <div class="col-auto invisible">00</div>
-        <div class="col-md-2">[*link]0 / [*create]0</div>
-        <div class="col-md-2">[*number]0 / [*sex]</div>
-        <div class="col-md">[*first name/first names]0 – [*surname/surnames]0</div>
+    %apply;card_header_add("children",[*child/children]1,"child","child/children")
+    <div class="card-body py-1 m-2 sn-hidden">
+      <div class="row g-2 d-none d-md-flex align-items-center small text-body-secondary">
+        <div class="col-auto invisible h5 mb-0" aria-hidden="true">0</div>
+        <div class="col-md-auto invisible fs-6" aria-hidden="true">
+          <div class="input-group flex-nowrap">
+            <select class="form-select" tabindex="-1"><option>[*link]0</option><option>[*create]0</option></select>
+            <span class="btn btn-outline-secondary px-2"><i class="fa fa-user-plus"></i></span>
+          </div>
+        </div>
+        <div class="col-md-2" aria-hidden="true">[*number]0 / [*sex]</div>
+        <div class="col-md" aria-hidden="true">[*first name/first names]0</div>
+        <div class="col-md child-sn" aria-hidden="true">[*surname/surnames]0</div>
+        <div class="col-auto">
+          <button type="button" class="btn btn-sm link-secondary" data-sn-toggle aria-pressed="false"
+            title="[*show or hide the surnames]" aria-label="[*show or hide the surnames]">%nn;
+            <i class="fa fa-eye fa-fw" aria-hidden="true"></i></button>
+        </div>
       </div>
       <div data-children>
         %foreach;child;
@@ -320,7 +333,7 @@
   </div>
 
   <div class="card mt-1">
-    %apply;card_header_add("events","event/events","event","event/events")
+    %apply;card_header_add("events",[*event/events]1,"event","event/events")
     <div class="card-body py-1 m-2">
       <div data-events>
         %if;has_fevents;
@@ -336,7 +349,7 @@
 
 
   <div class="card mt-1">
-    %apply;card_header("sources","source/sources")
+    %apply;card_header("sources",[*source/sources]1)
     <input type="hidden" name="dsrc" id="dsrc" value="">
     <div class="card-body py-1 m-2">
       <div class="row">
@@ -372,7 +385,7 @@
   %end;
 
   <div class="card mt-1">
-    <h3 class="card-header p-1 text-center fs-4 fw-normal" id="comments">[*comment]</h3>
+    <h3 class="card-header p-1 text-center fs-4 fw-normal" id="comments">[*family notes]</h3>
     <div class="card-body py-1 m-2">
       <div class="py-1">
         %include;toolbar

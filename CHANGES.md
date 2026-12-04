@@ -681,9 +681,11 @@
   in place in the same way, an emptied one being ignored; its
   qualifiers and aliases are numbered and added from a button beside
   each, an empty one being ignored.
-- The children of the family form are added from the header of their
-  section, moved up or down and removed in place, each with the number
-  and sex field of the witnesses.
+- The children of the family form are added at the end of their list
+  from the header of their section, moved up or down and removed in
+  place, each with the number and sex field of the witnesses; their
+  surnames show only when one differs from the father's, or from a
+  button of their column headings.
 - A button of the baptism adds a godfather and a godmother as witnesses
   of kind godparent; godparent relations can no longer be created.
 - The person and family forms keep Bootstrap's xl width on wider
@@ -698,8 +700,11 @@
   expands them all. The links
   modifying a person open it in a new tab, the form staying open. The
   person form loses its line of other actions (picture, merge, delete),
-  in its menu bar, and the submit button of both forms follows the
-  notes, as high as the special characters beside them. The father and
+  in its menu bar, its title leaves its first section, which collapses
+  as "Person", and the submit button of both forms follows the
+  notes, as high as the special characters beside them, the sections
+  "individual notes" and "family notes" replacing "notes" and
+  "comment". The father and
   the mother of a relation are marked "(him)" and "(her)" and by a
   colored border. The family form lists the children before the events,
   each child on one line under column headings, and its "no sexes
@@ -722,9 +727,6 @@
 - The person form offers the private baptism and the civil baptism,
   whose witnesses may be godparents, with the same button; the family
   form offers the civil marriage.
-- The burial card of the person form offers a burial and a cremation,
-  no longer one or the other: cremation and burial of the ashes, often
-  in different places, are recorded as two events.
 
 ## Deprecated features
 - The former names of the person display macros of perso_utils.txt

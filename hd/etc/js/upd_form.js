@@ -40,7 +40,7 @@
           row.querySelector('option[value="godp"]').classList.remove('d-none');
         } else if (evt === '#deat' && !document.getElementById('e_name' + e)?.value) {
           window.set_death_focus?.(e);
-        } else if (evt === '#buri' || evt === '#crem') {
+        } else if (evt === 'buri_or_crem') {
           window.set_buri?.(e);
         }
       }
@@ -74,8 +74,10 @@
       base: 0,
       tpl: list => list.dataset.items
     },
+    // Children, added at the end of their list.
     child: {
       list: 'children',
+      tail: true,
       field: /^(ch)(\d+)(?!\d)/
     }
   };
@@ -145,6 +147,7 @@
     const at = btn.closest(`[data-${kind}]`);
     if (at) at.after(row);
     else if (list.contains(btn)) btn.parentElement.after(row);
+    else if (k.tail) list.append(row);
     else list.prepend(row);
     relabel(list, kind);
     k.added?.(list, row);
@@ -193,6 +196,14 @@
   /** Key of the section of a card_header toggle: form id and section id. */
   const sectionKey = btn => `${btn.closest('form').id}:${btn.closest('.card-header').id}`;
 
+  /** Shows or hides the surnames of the children, from the button of their
+   * column heading. */
+  function showSurnames(btn, show) {
+    btn.closest('.card-body').classList.toggle('sn-hidden', !show);
+    btn.setAttribute('aria-pressed', show);
+    btn.querySelector('i').classList.replace(show ? 'fa-eye' : 'fa-eye-slash', show ? 'fa-eye-slash' : 'fa-eye');
+  }
+
   /** One-line summary of a section: the filled values of its fields, a
    * surname following its first name without separator. */
   function summary(card) {
@@ -201,7 +212,7 @@
     card.querySelectorAll('input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea')
       .forEach(field => {
         const v = field.value.trim().replace(/\s+/g, ' ');
-        if (v === '' || v === '0') return;
+        if (v === '' || v === '0' || field.closest('.d-none')) return;
         if (fn !== null && field.name === fn + '_sn') parts.push(parts.pop() + ' ' + v);
         else parts.push(v);
         fn = field.name.endsWith('_fn') ? field.name.slice(0, -3) : null;
@@ -250,6 +261,8 @@
   document.addEventListener('click', ev => {
     const section = ev.target.closest('[data-section]');
     if (section) return setSection(section, section.getAttribute('aria-expanded') === 'true');
+    const sn = ev.target.closest('[data-sn-toggle]');
+    if (sn) return showSurnames(sn, sn.getAttribute('aria-pressed') !== 'true');
     // the button of the navigation bar collapses all the sections, else expands them
     if (ev.target.closest('[data-sections]')) {
       const all = [...document.querySelectorAll('[data-section]')];
@@ -338,6 +351,10 @@
     Object.entries(KINDS).forEach(([kind, k]) =>
       document.querySelectorAll(`[data-${k.list}]`).forEach(list => relabel(list, kind)));
     document.querySelectorAll(PEVENT_TYPE).forEach(setEvt);
+    // the surnames of the children show when one differs from the father's
+    document.querySelectorAll('[data-sn-toggle]').forEach(btn => showSurnames(btn,
+      [...btn.closest('.card-body').querySelectorAll('.child-sn input')]
+        .some(input => input.value && input.value !== input.placeholder)));
     // an empty event invites to type one, the header button adding the next
     document.querySelectorAll('.card-header [data-event-add]').forEach(btn => {
       if (!rows(listOf(KINDS.event, btn), 'event').length) add('event', btn, false);

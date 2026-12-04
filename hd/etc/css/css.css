@@ -3044,12 +3044,18 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
   padding-top: .5rem;
 }
 
-/* Number and sex field (sex_occ macro), colored after the sex. */
-#updform .sex-occ:has(option[value="M"]:checked) > * {
-  background-color: var(--bs-primary-bg-subtle) !important;
+/* Number and sex field (sex_occ macro): the sex colored, the number white
+   for its contrast. */
+#updform .sex-occ:has(option[value="M"]:checked) > select {
+  background-color: var(--bs-primary-bg-subtle);
 }
-#updform .sex-occ:has(option[value="F"]:checked) > * {
-  background-color: var(--bs-danger-bg-subtle) !important;
+#updform .sex-occ:has(option[value="F"]:checked) > select {
+  background-color: var(--bs-danger-bg-subtle);
+}
+
+/* Surnames of the children, hidden from their column heading. */
+#updform .sn-hidden .child-sn {
+  display: none;
 }
 
 /* Placeholder repeating the visible label of its field: shown only by the

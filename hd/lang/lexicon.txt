@@ -10707,6 +10707,16 @@ sl: družina spremenjena
 sv: familj ändrad
 tr: aile değiştirildi
 
+    family notes
+de: Hinweise zur Familie
+en: family notes
+es: notas familiares
+fr: notes familiales
+it: note familiari
+nl: aantekeningen over het gezin
+pt: notas familiares
+sv: anteckningar om familjen
+
     family source
 co: fonte di famiglia
 de: Quellenangabe-Familie
@@ -13218,7 +13228,7 @@ de: Hinweise zur Person
 en: individual notes
 es: nota individual
 fi: merkintöjä henkilöstä
-fr: notes sur l’individu
+fr: notes individuelles
 it: nota dell’individuo
 lt: individualūs užrašai
 nl: aantekeningen
@@ -21616,13 +21626,13 @@ sv: kön
 tr: cinsiyet
 
     sex letter help
-de: M, F oder ? (unbekannt) eingeben: das Feld nimmt die Farbe des Geschlechts an und der Cursor springt zum Vornamen; die Liste daneben stellt es ebenfalls ein
-en: type M, F or ? (unknown): the field takes the color of the sex and the cursor goes on to the first name; the list beside sets it too
-es: escriba M, F o ? (desconocido): el campo toma el color del sexo y el cursor pasa al nombre; la lista de al lado también lo fija
-fr: tapez H, F ou ? (inconnu) : le champ prend la couleur du sexe et le curseur passe au prénom ; la liste à côté le règle aussi
-it: digitare M, F o ? (sconosciuto): il campo prende il colore del sesso e il cursore passa al nome; anche la lista accanto lo imposta
-nl: typ M, V of ? (onbekend): het veld krijgt de kleur van het geslacht en de cursor gaat naar de voornaam; de lijst ernaast stelt het ook in
-pt: digite M, F ou ? (desconhecido): o campo assume a cor do sexo e o cursor passa ao nome próprio; a lista ao lado também o define
+de: M, F oder ? (unbekannt) eingeben: das Geschlecht nimmt seine Farbe an und der Cursor springt zum nächsten Feld
+en: type M, F or ? (unknown): the sex takes its color and the cursor goes on to the next field
+es: escriba M, F o ? (desconocido): el sexo toma su color y el cursor pasa al campo siguiente
+fr: tapez H, F ou ? (inconnu) : le sexe prend sa couleur et le curseur passe au champ suivant
+it: digitare M, F o ? (sconosciuto): il sesso prende il suo colore e il cursore passa al campo successivo
+nl: typ M, V of ? (onbekend): het geslacht krijgt zijn kleur en de cursor gaat naar het volgende veld
+pt: digite M, F ou ? (desconhecido): o sexo assume a sua cor e o cursor passa ao campo seguinte
 
     short display
 af: beknopte weergawe
@@ -21793,6 +21803,15 @@ pl: pokaż więcej
 pt: mostrar mais
 ru: показать ещё
 sv: visa fler
+
+    show or hide the surnames
+de: Nachnamen ein- oder ausblenden
+en: show or hide the surnames
+es: mostrar u ocultar los apellidos
+fr: afficher ou masquer les patronymes
+it: mostrare o nascondere i cognomi
+nl: achternamen tonen of verbergen
+pt: mostrar ou ocultar os apelidos
 
     show panel
 de: Seitenleiste anzeigen
