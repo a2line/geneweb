@@ -223,11 +223,14 @@ function dateSibling(el, step) {
   return i < 0 ? null : fields.at(i) ?? null;
 }
 
+%( A full day or month goes on to the next date field, a four-digit year
+   ending a date of a person to create (small_date) to its place. %)
 document.addEventListener('input', e => {
   const el = e.target;
-  if (el.maxLength !== 2 || el.value.length !== 2
-      || !e.inputType?.startsWith('insert')) return;
-  const next = dateSibling(el, 1);
+  if (!e.inputType?.startsWith('insert')) return;
+  const next = el.maxLength === 2 && el.value.length === 2 ? dateSibling(el, 1)
+    : /_yyyy$/.test(el.name) && /^\d{4}$/.test(el.value) && !dateSibling(el, 1)
+      ? el.form?.elements[el.name.replace(DATE_FIELD, '$1_pl')] : null;
   if (!next) return;
   next.focus();
   next.select?.();

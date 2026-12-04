@@ -25888,6 +25888,22 @@ pl: Twoje żądanie nie zostało jeszcze wykonane
 pt: o seu pedido ainda não foi aplicado
 sv: din begäran har inte utförts ännu
 
+    yyyy/mm/dd
+ca: AAAA/MM/DD
+cs: RRRR/MM/DD
+da: ÅÅÅÅ/MM/DD
+de: JJJJ/MM/TT
+en: YYYY/MM/DD
+es: AAAA/MM/DD
+fi: VVVV/KK/PP
+fr: AAAA/MM/JJ
+it: AAAA/MM/GG
+nl: JJJJ/MM/DD
+no: ÅÅÅÅ/MM/DD
+pl: RRRR/MM/DD
+pt: AAAA/MM/DD
+sv: ÅÅÅÅ/MM/DD
+
     zero-width character
 co: stu caratteru senza caccia hè statu allargatu per esse videvule
 de: Dieses Zeichen mit der Breite Null wurde vergrößert, damit es sichtbar ist

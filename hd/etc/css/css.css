@@ -3029,3 +3029,36 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
   }
   :is(#updind, #updfam) .btn-sm { padding-block: .1rem; }
 }
+
+/* Person and family forms: Bootstrap's xl width on wider screens. */
+@media (min-width: 1400px) {
+  #updform .container { max-width: 1140px; }
+}
+
+/* Rule between consecutive rows of a list of the forms (upd_form.js). */
+#updform :is([data-event] + [data-event], [data-witness] + [data-witness],
+    [data-title] + [data-title], [data-relation] + [data-relation],
+    [data-child] + [data-child]) {
+  border-top: var(--bs-border-width) solid var(--bs-border-color);
+  margin-top: .5rem;
+  padding-top: .5rem;
+}
+
+/* Number and sex field (sex_occ macro), colored after the sex. */
+#updform .sex-occ:has(option[value="M"]:checked) > * {
+  background-color: var(--bs-primary-bg-subtle) !important;
+}
+#updform .sex-occ:has(option[value="F"]:checked) > * {
+  background-color: var(--bs-danger-bg-subtle) !important;
+}
+
+/* Placeholder repeating the visible label of its field: shown only by the
+   floating placeholder (js.txt). */
+.placeholder-label::placeholder {
+  color: transparent;
+}
+
+/* Checkboxes and radios: a border contrasted on a light background. */
+.form-check-input {
+  border-color: var(--bs-secondary-color);
+}

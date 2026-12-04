@@ -29,7 +29,7 @@
 <body%body_prop; id="family">
 %include;hed
 %message_to_wizard;
-<div class="container-fluid">
+<div class="container">
 %( do not use %include;menubar %)
 %include_menubar;
 %include;upd_utils
@@ -141,9 +141,9 @@
 
 %define;one_fevent(xcnt)
   <div data-event="xcnt">
-  <div class="row">
-    <h5 class="col-form-label col-sm-2 mb-1 text-uppercase"><label for="fevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label></h5>
-    <div class="col-sm-3">
+  <div class="row g-2 align-items-center">
+    <h5 class="col-form-label col-sm-2 mb-0 text-uppercase d-flex align-items-center gap-2">%apply;row_up("event")<label for="fevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label></h5>
+    <div class="col-auto">
       %apply;selector_fevent(xcnt)
     </div>
     <div class="col-sm">
@@ -151,7 +151,6 @@
         <input type="text" class="form-control fw-bold" name="e_namexcnt" value="%if;(event.e_name="" and not has_fevents and xcnt=1)#marr%else;%event.e_name;%end;" id="e_namexcnt" placeholder="[*event/events]0" aria-label="[*custom event]">
       </div>
     </div>
-    %apply;row_tools("event")
   </div>
   <div class="row mb-2">
     <label for="e_placexcnt" class="col-sm-2 col-form-label">[*place/places]0</label>
@@ -173,12 +172,13 @@
   </div>
   <div class="row mt-1">
     <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
-    <div class="col-sm-10">
+    <div class="col d-flex align-items-center gap-1">
       %if;(event.e_src!="")
         <textarea class="form-control" name="e_srcxcnt" rows="1" id="e_srcxcnt" placeholder="[*source/sources]0" %l_on1s;>%event.e_src;</textarea>
       %else;
         <input type="text" class="form-control" name="e_srcxcnt" maxlength="1000" id="e_srcxcnt" placeholder="[*source/sources]0" value="%event.e_src;"%datalist_sources;>
       %end;
+      %apply;witness_add("")
     </div>
   </div>
   %apply;witnesses_open(xcnt, "")
@@ -186,8 +186,6 @@
       %apply;one_witness(xcnt, wcnt, "", "fwitness")
     %end;
   </div>
-  %apply;row_add("event","event/events")
-  <hr class="w-100">
   </div>
 %end;
 
@@ -237,11 +235,9 @@
     %end;
   </p>
 
-  <div class="row g-3">
-  <div class="col-xxl-8">
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("spouses","spouse/spouses")
-    <div class="card-body">
+    <div class="card-body py-1">
       <div class="row">
           %foreach;parent;
             %let;os;%parent.sexes;%in;
@@ -268,7 +264,6 @@
 
 %define;child(xcnt,xx)
   <div data-child="xcnt">
-  <hr class="my-2">
   <div class="row g-2 align-items-center">
     <h5 class="col-auto col-form-label mb-0"><span class="visually-hidden">[*child/children]0 </span><span data-child-num>xcnt</span></h5>
     <div class="col-12 col-md-2">
@@ -326,9 +321,9 @@
   </div>
 %end;
 
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("children","child/children")
-    <div class="card-body">
+    <div class="card-body py-1">
       <div class="row g-2 d-none d-md-flex small text-body-secondary" aria-hidden="true">
         <div class="col-auto invisible">00</div>
         <div class="col-md-2">[*link]0 / [*create]0</div>
@@ -346,11 +341,10 @@
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("events","event/events")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header_add("events","event/events","event","event/events")
+    <div class="card-body py-1">
       <div data-events>
-        %apply;row_add("event","event/events")
         %if;has_fevents;
           %foreach;fevent;
             %apply;one_fevent(cnt)
@@ -363,10 +357,10 @@
   </div>
 
 
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("sources","source/sources")
     <input type="hidden" name="dsrc" id="dsrc" value="">
-    <div class="card-body">
+    <div class="card-body py-1">
       <div class="row">
         <label for="psrc" class="col-sm-2 col-form-label">[[*person/persons]1]</label>
         <div class="col-sm-10">
@@ -399,16 +393,14 @@
     <input type="text" name="origin_file" size="50" maxlength="200" value="%origin_file;">
   %end;
 
-  </div>
-  <div class="col-xxl-4">
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("comments","comment")
     <div class="d-inline-flex flex-column">
       <div class="col py-1">
         %include;toolbar
       </div>
       <div class="row">
-        <div class="d-flex flex-column col-12 col-lg-9 col-xxl-12">
+        <div class="d-flex flex-column col-9">
           <textarea class="form-control insert-character-target no-clear-button ms-2" id="notes_comments" name="comment" rows="21">%comment;</textarea>%sq;
           <button type="submit" class="btn btn-outline-primary btn-lg mx-auto py-3 px-5 my-3" title="[*validate/delete]0" aria-label="[*validate/delete]0">
             <span class="fw-bold text-uppercase">[*validate/delete]0</span><i class="fa fa-share fa-rotate-180 fa-fw ms-2" aria-hidden="true"></i>
@@ -419,8 +411,6 @@
         </div>
       </div>
     </div>
-  </div>
-  </div>
   </div>
 %apply;witness_template()
 <template id="tpl_event">%apply;one_fevent("99999")</template>

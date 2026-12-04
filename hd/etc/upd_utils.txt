@@ -26,13 +26,26 @@
   %include;upd_review
 %end;
 
-%define;card_header(xx,yy)
-  <h3 class="card-header pt-2 pb-1 text-center" id="xx">%nn;
+%( Header of the section xx titled by the lexicon entry yy, a toggle
+   collapsing it (upd_form.js); card_header_add adds at its right a button
+   adding a row of kind xkind (lexicon entry xlabel) at the head of the list
+   of the section. %)
+%define;card_header_add(xx,yy,xkind,xlabel)
+  <h3 class="card-header position-relative p-1 text-center" id="xx">%nn;
     <button type="button" class="btn btn-link link-body-emphasis text-decoration-none fs-4 p-0"
       data-section aria-expanded="true">%nn;
       <i class="fa fa-chevron-down fa-2xs fa-fw me-1" aria-hidden="true"></i>[*yy]1</button>
+    %if;("xkind"!="")
+      <button type="button" class="btn btn-outline-primary btn-sm position-absolute top-50 end-0 translate-middle-y me-1"
+        data-xkind-add title="[*insert::xlabel]0" aria-label="[*insert::xlabel]0">%nn;
+        <i class="fa fa-plus fa-fw" aria-hidden="true"></i></button>
+    %end;
     <small class="d-block fw-normal fs-6 text-body-secondary text-truncate" data-section-summary></small>
   </h3>
+%end;
+
+%define;card_header(xx,yy)
+  %apply;card_header_add("xx","yy","","")
 %end;
 
 %define;date(xlab,xvar,xdt,xcond)
@@ -176,27 +189,24 @@
    Place.of_input, and the place recorded while it differs (place_input.js).
    xattr: attributes of both fields; xval: the place. %)
 %define;place_input(xname,xattr,xval)
-  <div class="row g-1">
-    <div class="col-sm-6">
-      <input type="text" class="form-control" name="xname" id="xname" value="xval" maxlength="200" placeholder="[*place/places]0"%datalist_places; xattr>
-    </div>
-    <div class="col-sm-6">
-      <input type="text" class="form-control" name="xname_sub" id="xname_sub" maxlength="200" placeholder="[*subplace]" aria-label="[*subplace]" data-place="xname"%datalist_subplaces; xattr>
-    </div>
+  <div class="d-flex flex-column flex-sm-row gap-1">
+    <input type="text" class="form-control" name="xname" id="xname" value="xval" maxlength="200" placeholder="[*place/places]0"%datalist_places; xattr>
+    <input type="text" class="form-control" name="xname_sub" id="xname_sub" maxlength="200" placeholder="[*subplace]" aria-label="[*subplace]" data-place="xname"%datalist_subplaces; xattr>
   </div>
   <div class="form-text" id="xname_view" hidden></div>
 %end;
 
 %define;small_date(kind,xvar,xx)
-  %let;day_input;pattern="(?:0?[1-9]|1[0-9]|2[0-9]|3[0-1])" size="2" maxlength="2" placeholder=" "%in;
-  %let;month_input;pattern="(?:0?[1-9]|1[0-2]|VD|BR|FM|NI|PL|VT|GE|FL|PR|ME|TH|FT|JC|vd|br|fm|ni|pl|vt|ge|fl|pr|me|th|ft|jc)" size="1" maxlength="2" placeholder=" " %frmonths;%in;
-  %let;year_input;pattern="(?:[?><~\/+\-]?\d*\/?%if;("kind"="birth")|p%end;)" size="4" maxlength="8" placeholder=" "%in;
-  %let;dd;<label><input type="text" class="form-control form-control-inline" name="xvar_dd" value="%xx.create.kind_day;" %day_input;><span class="ms-sm-1 ms-md-2 me-sm-2 me-md-3">[year/month/day]2</span></label>%in;
-  %let;mm;<label><input type="text" class="form-control form-control-inline" name="xvar_mm" value="%xx.create.kind_month;" %month_input;><span class="ms-sm-1 ms-md-2 me-sm-2 me-md-3">[year/month/day]1</span></label>%in;
-  %let;yy;<label><input type="text" class="form-control form-control-inline" name="xvar_yyyy" value="%xx.create.kind_year;" %year_input;><span class="ms-sm-1 ms-md-2 me-sm-2 me-md-3">[year/month/day]0</span></label>%in;
+  %let;day_input;pattern="(?:0?[1-9]|1[0-9]|2[0-9]|3[0-1])" size="2" maxlength="2" placeholder="[yyyy/mm/dd]2"%in;
+  %let;month_input;pattern="(?:0?[1-9]|1[0-2]|VD|BR|FM|NI|PL|VT|GE|FL|PR|ME|TH|FT|JC|vd|br|fm|ni|pl|vt|ge|fl|pr|me|th|ft|jc)" size="2" maxlength="2" placeholder="[yyyy/mm/dd]1" %frmonths;%in;
+  %let;year_input;pattern="(?:[?><~\/+\-]?\d*\/?%if;("kind"="birth")|p%end;)" size="4" maxlength="8" placeholder="[yyyy/mm/dd]0"%in;
+  %let;dd;<input type="text" class="form-control form-control-inline" name="xvar_dd" value="%xx.create.kind_day;" %day_input; aria-label="[*kind] – [year/month/day]2" title="[year/month/day]2">%in;
+  %let;mm;<input type="text" class="form-control form-control-inline" name="xvar_mm" value="%xx.create.kind_month;" %month_input; aria-label="[*kind] – [year/month/day]1" title="[year/month/day]1">%in;
+  %let;yy;<input type="text" class="form-control form-control-inline" name="xvar_yyyy" value="%xx.create.kind_year;" %year_input; aria-label="[*kind] – [year/month/day]0"
+    title="[*year/month/day]0 – ~ [about (date)]0, ? [possibly (date)]0, &lt; [before (date)]0, &gt; [after (date)]0">%in;
   <div class="row align-items-center">
     <span class="col-sm-2 col-form-label">[*kind]</span>
-    <div class="col-sm-auto d-inline-flex align-items-center">
+    <div class="col-sm-auto d-inline-flex align-items-center gap-1">
       %if;([!dates order]0="ddmmyy" or [!dates order]0="ddmmyyyy" or [!dates order]0="dmyyyy")%dd;%mm;%yy;
       %elseif;([!dates order]0="mmddyyyy")%mm;%dd;%yy;
       %else;%yy;%mm;%dd;%end;
@@ -217,9 +227,9 @@
   <div id="xvar_p_selct_data" class="mt-2">
     %apply;small_date("birth","xvarb","xx")
     %apply;small_date("death","xvard","xx")
-    <div class="row">
+    <div class="row align-items-center">
       <label for="xvar_occu" class="col-sm-2 col-form-label">[*occupation/occupations]0</label>
-      <div class="col-sm-10 mt-1">
+      <div class="col-sm-10">
         <input class="form-control" type="text" name="xvar_occu" id="xvar_occu"
           value="%xx.create.occupation;" placeholder="[*occupation/occupations]0"%datalist_occupations;>
       </div>
@@ -238,8 +248,9 @@
 
 %( Buttons of the rows added in place by upd_form.js, xkind being their
    kind (witness...) and xlabel its lexicon entry: row_add adds a row after
-   the one it ends, or at the head of the list; row_tools moves the row up
-   or removes it. %)
+   the one it ends, or at the head of the list; row_up moves the row up,
+   row_ins adds a row after it and row_del removes it; row_tools groups
+   row_up and row_del at the right of the row. %)
 %define;row_add(xkind,xlabel)
   <div class="mt-2">
     <button type="button" class="btn btn-outline-primary btn-sm" data-xkind-add>%nn;
@@ -247,30 +258,65 @@
   </div>
 %end;
 
+%define;row_up(xkind)
+  <button type="button" class="btn btn-outline-secondary btn-sm" data-xkind-up
+    title="[*move up/down]0" aria-label="[*move up/down]0">%nn;
+    <i class="fa fa-arrow-up fa-fw" aria-hidden="true"></i></button>
+%end;
+
+%define;row_ins(xkind,xlabel)
+  <button type="button" class="btn btn-outline-primary btn-sm" data-xkind-add
+    title="[*insert::xlabel]0" aria-label="[*insert::xlabel]0">%nn;
+    <i class="fa fa-plus fa-fw" aria-hidden="true"></i></button>
+%end;
+
+%define;row_del(xkind)
+  <button type="button" class="btn btn-outline-danger btn-sm" data-xkind-del
+    title="[*delete]" aria-label="[*delete]">%nn;
+    <i class="fa fa-trash-can fa-fw" aria-hidden="true"></i></button>
+%end;
+
 %define;row_tools(xkind)
   <div class="col-auto ms-auto">
-    <button type="button" class="btn btn-outline-secondary btn-sm" data-xkind-up
-      title="[*move up/down]0" aria-label="[*move up/down]0">%nn;
-      <i class="fa fa-arrow-up fa-fw" aria-hidden="true"></i></button>
-    <button type="button" class="btn btn-outline-danger btn-sm" data-xkind-del
-      title="[*delete]" aria-label="[*delete]">%nn;
-      <i class="fa fa-trash-can fa-fw" aria-hidden="true"></i></button>
+    %apply;row_up("xkind")
+    %apply;row_del("xkind")
   </div>
 %end;
 
 %( Opens the witness list of event xcnt (evt_name: see one_witness), read
-   by upd_form.js, with a button adding a godfather and a godmother, shown
-   on a baptism, and by upd_form.js on a private or civil baptism; the
-   caller lists its witnesses, then closes the div. %)
+   by upd_form.js; the caller lists its witnesses, then closes the div. %)
 %define;witnesses_open(xcnt,evt_name)
   <div data-witnesses="xcnt" data-evt="evt_name">
-    <div class="mt-2">
-      <button type="button" class="btn btn-outline-primary btn-sm" data-witness-add>%nn;
-        <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*insert::witness/witness/witnesses]0</button>
-      <button type="button" class="btn btn-outline-primary btn-sm ms-1" data-witness-godp
-        data-godfather="[godfather/godmother/godparents]0" data-godmother="[godfather/godmother/godparents]1"%if;("evt_name"!="#bapt") hidden%end;>%nn;
-        <i class="fa fa-plus fa-fw" aria-hidden="true"></i> [*godfather/godmother/godparents]2</button>
-    </div>
+%end;
+
+%( Buttons ending the source line of an event, just above its witnesses:
+   one adds a witness at their head, the other a godmother and a godfather,
+   shown on a baptism (evt_name), and by upd_form.js on a private or civil
+   baptism. %)
+%define;witness_add(evt_name)
+  %apply;row_ins("witness","witness/witness/witnesses")
+  <button type="button" class="btn btn-outline-primary btn-sm" data-witness-godp
+    data-godfather="[godfather/godmother/godparents]0" data-godmother="[godfather/godmother/godparents]1"
+    title="[*godfather/godmother/godparents]2" aria-label="[*godfather/godmother/godparents]2"%if;("evt_name"!="#bapt") hidden%end;>%nn;
+    <i class="fa fa-user-group fa-fw" aria-hidden="true"></i></button>
+%end;
+
+%( Number and sex of the person xx, as in templm: a sex letter ([M/F], ? or
+   n) typed in the number field xvar_occ sets the sex selector xvar_sex and
+   goes on to the first name (upd_form.js); the fields are colored after the
+   sex, the one of the person linked, else of the person to create. %)
+%define;sex_occ(xvar,xx)
+  <div class="input-group flex-nowrap w-auto sex-occ">
+    <input type="text" class="form-control text-center px-1 no-clear-button" name="xvar_occ" id="xvar_occ"
+      size="3" maxlength="5" value="%if;(xx.occ!="0")%xx.occ;%end;" placeholder="[M/F]0/[M/F]1"
+      data-sex-occ="xvar" data-male="[M/F]0" data-female="[M/F]1"
+      title="[*number]0 – [*sex] ([M/F]0, ?, [M/F]1)" aria-label="[*number]0 – [*sex] ([M/F]0, ?, [M/F]1)">
+    <select class="form-select ps-1 pe-4" name="xvar_sex" id="xvar_sex" tabindex="-1" aria-label="[*sex]">
+      <option value="N">?</option>
+      <option value="M"%if;(xx.create.sex="male" or (xx.link and xx.sex=0)) selected%end;>[M/F]0</option>
+      <option value="F"%if;(xx.create.sex="female" or (xx.link and xx.sex=1)) selected%end;>[M/F]1</option>
+    </select>
+  </div>
 %end;
 
 %( Witness of an event: xcnt: event number; wcnt: witness number (0 in the
@@ -278,27 +324,26 @@
    "#crem"...) or ""; ww: template variable of the witness (witness,
    fwitness or new_person). %)
 %define;one_witness(xcnt,wcnt,evt_name,ww)
-  <div class="mb-3 mt-1" data-witness="wcnt">
-    <hr>
-    <div class="row">
-      <h5 class="col-form-label col-2">[*witness/witness/witnesses]0 <span data-witness-num>wcnt</span>%nn;
+  <div data-witness="wcnt">
+    <div class="row align-items-center">
+      <h5 class="col-sm-2 col-form-label mb-0">[*witness/witness/witnesses]0 <span data-witness-num>wcnt</span>%nn;
         <small class="d-block fw-normal text-body-secondary" data-witness-role>%nn;
           %if;(ww_kind="godp")
             %if;(ww.sex=0 or ww.create.sex="male")[godfather/godmother/godparents]0%nn;
             %elseif;(ww.sex=1 or ww.create.sex="female")[godfather/godmother/godparents]1%nn;
             %else;[godparent]%end;
           %end;</small></h5>
-      <div class="col-2">
+      <div class="col-auto">
         <div class="input-group flex-nowrap">
-          <select class="form-select" name="excnt_witnwcnt_p" id="excnt_witnwcnt_p_selct"%if;(ww.index!="-1") data-pnoc-checked="%ww.first_name;|%ww.surname;|%if;(ww.occ!="" and ww.occ!="0")%ww.occ;%else;0%end;"%end;>
+          <select class="form-select" name="excnt_witnwcnt_p" id="excnt_witnwcnt_p_selct" aria-label="[*link]0 / [*create]0"%if;(ww.index!="-1") data-pnoc-checked="%ww.first_name;|%ww.surname;|%if;(ww.occ!="" and ww.occ!="0")%ww.occ;%else;0%end;"%end;>
             <option value="create"%if;((ww.surname="" and ww.first_name="") or not ww.link) selected%end;>[*create]0</option>
             <option value="link"%if;(ww.link) selected%end;>[*link]0</option>
           </select>
           %apply;pick_button("excnt_witnwcnt")
         </div>
       </div>
-      <div class="col-4">
-        <select class="form-select" name="excnt_witnwcnt_kind">
+      <div class="col-auto">
+        <select class="form-select" name="excnt_witnwcnt_kind" aria-label="[*witness/witnesses]0">
           <option value=""%if;(ww_kind="") selected%end;>[*witness/witnesses]0</option>
           <option value="godp"%if;(ww_kind="godp") selected%end;%if;("evt_name"!="#bapt") class="d-none"%end;>[*godfather/godmother/godparents]2</option>
           <option value="info"%if;(ww_kind="info") selected%end;>[*informant/informant/informant]2</option>
@@ -310,73 +355,45 @@
           <option value="othe"%if;(ww_kind="othe") selected%end;>[*other/other/other]2</option>
         </select>
       </div>
-      %apply;row_tools("witness")
+      <div class="col-auto ms-auto">
+        %apply;row_up("witness")
+        %apply;row_ins("witness","witness/witness/witnesses")
+        %apply;row_del("witness")
+      </div>
     </div>
-    <div class="row mt-2">
-      <label for="excnt_witnwcnt_fn" class="col-sm-2 col-form-label">[*first name/first names]0</label>
-      <div class="col-sm-6">
+    <div class="row align-items-center">
+      <div class="col-sm-2 d-flex justify-content-sm-end">
+        %apply;sex_occ("excnt_witnwcnt","ww")
+      </div>
+      <div class="col">
+        <label for="excnt_witnwcnt_fn" class="visually-hidden">[*first name/first names]0</label>
         <input type="text" class="form-control" name="excnt_witnwcnt_fn" id="excnt_witnwcnt_fn"
           value="%ww.first_name;" placeholder="[*first name/first names]0"%datalist_fnames;>
       </div>
-      <label for="excnt_witnwcnt_occ" class="col-sm-2 col-form-label">[*number]0</label>
-      <div class="col-sm-2">
-        <input type="number" class="form-control" name="excnt_witnwcnt_occ" id="excnt_witnwcnt_occ"
-          min="0" value="%ww.occ;" placeholder="#">
-      </div>
-    </div>
-    <div class="row">
-      <label for="excnt_witnwcnt_sn" class="col-sm-2 col-form-label">[*surname/surnames]0</label>
-      <div class="col-sm-6">
+      <div class="col">
+        <label for="excnt_witnwcnt_sn" class="visually-hidden">[*surname/surnames]0</label>
         <input type="text" class="form-control" name="excnt_witnwcnt_sn" id="excnt_witnwcnt_sn"
           value="%ww.surname;" placeholder="[*surname/surnames]0"%datalist_snames;>
       </div>
-      <div id="excnt_witnwcnt_p_selct_mod" class="col-auto col-form-label">
+      <div id="excnt_witnwcnt_p_selct_mod" class="col-auto">
         %if;(ww.index!="-1")
-          <a href="%prefix_base_password;m=MOD_IND&%ww.access;" title="[*modify::person/persons]0
-            %ww.first_name;%if;(ww.occ!="").%ww.occ%end; %ww.surname;">
-            <i class="fa fa-user-pen fa-fw %if;(ww.sex=1)fe%end;male ms-2 me-1" aria-hidden="true"></i>
-            [*modify] %apply;nth%with;[nth]%and;%wcnt;%end; [witness/witness/witnesses]0</a>
+          <a href="%prefix_base_password;m=MOD_IND&%ww.access;" title="[*modify::person/persons]0 %ww.first_name;%if;(ww.occ!="").%ww.occ%end; %ww.surname;">%nn;
+            <i class="fa fa-user-pen fa-fw %if;(ww.sex=1)fe%end;male" aria-hidden="true"></i>%nn;
+            <span class="visually-hidden">[*modify::person/persons]0 %ww.first_name; %ww.surname;</span></a>
         %end;
-      </div>
-      <div id="excnt_witnwcnt_p_selct_sex" class="col-sm-4">
-        <div class="row">
-          <span class="col-6 col-form-label">[*sex]</span>
-          <div class="col-6 mt-2">
-            <div class="form-check form-check-inline">
-              <label class="form-check-label">
-                <input class="form-check-input" type="radio" name="excnt_witnwcnt_sex"
-                  value="M"%if;(ww.create.sex="male") checked%end;>[M/F]0
-              </label>
-            </div>
-            <div class="form-check form-check-inline">
-              <label class="form-check-label">
-                <input class="form-check-input" type="radio" name="excnt_witnwcnt_sex"
-                  value="N"%if;(ww.create.sex="neuter") checked%end;>?
-              </label>
-            </div>
-            <div class="form-check form-check-inline">
-              <label class="form-check-label">
-                <input class="form-check-input" type="radio" name="excnt_witnwcnt_sex"
-                  value="F"%if;(ww.create.sex="female") checked%end;>[M/F]1
-              </label>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
     %apply;create_data("excnt_witnwcnt","ww")
-    <div class="row mt-1">
+    <div class="row">
       <label for="excnt_witnwcnt_note" class="col-sm-2 col-form-label">[*note/notes]0</label>
       <div class="col-sm-10">
         <textarea class="form-control" name="excnt_witnwcnt_note" id="excnt_witnwcnt_note" rows="1"
-          placeholder="[*note/notes]0 ([witness/witness/witnesses]0)">%ww_note;</textarea>
+          placeholder="[*note/notes]0 [witness/witness/witnesses]0">%ww_note;</textarea>
       </div>
     </div>
-    %apply;row_add("witness","witness/witness/witnesses")
   </div>
 %end;
 
-%( Witness cloned by upd_form.js, its fields named e0_witn0*. %)
 %define;witness_template()
   <template id="tpl_witness">%apply;one_witness("0", "0", "", "new_person")</template>
 %end;

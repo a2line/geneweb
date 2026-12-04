@@ -4,13 +4,15 @@
  *
  * A row kind (witness, event, title...) has lists [data-<list>] of rows
  * [data-<kind>] (their number) and the buttons [data-<kind>-add],
- * [data-<kind>-up] and [data-<kind>-del] of the row_add and row_tools macros
- * (upd_utils.txt).
+ * [data-<kind>-up] and [data-<kind>-del] of the row_* macros
+ * (upd_utils.txt). An add button inserts after its row, else at the head of
+ * the list holding it, else of the list of its event or section.
  * A new row is cloned from <template id="tpl_<kind>">, its fields renamed
  * after its number. On submit, the rows are renumbered in page order, from
  * the base the server reads them from up to the first missing number.
  * The sections (card_header) collapse to a one-line summary, remembered per
- * form in the browser.
+ * form in the browser. A sex letter typed in a number field [data-sex-occ]
+ * (sex_occ macro) sets the sex of its person.
  */
 ;(function () {
   'use strict';
@@ -61,15 +63,13 @@
       list: 'relations',
       field: /^(r)(\d+)(?=_)/
     },
-    // Strings of the lists qualifier, alias..., numbered from 0; the last
-    // row of a list is emptied, not removed.
+    // Strings of the lists qualifier, alias..., numbered from 0.
     item: {
       list: 'items',
       field: /^(qualifier|alias|first_name_alias|surname_alias)(\d+)$/,
       key: m => m[1],
       listKey: list => list.dataset.items,
       base: 0,
-      keep: true,
       tpl: list => list.dataset.items
     },
     child: {
@@ -83,13 +83,15 @@
   const rows = (list, kind) => list.querySelectorAll(`:scope > [data-${kind}]`);
   const next = (els, kind) =>
     1 + Math.max(0, ...Array.from(els, el => +el.getAttribute('data-' + kind)));
-  const listOf = (k, btn) => btn.closest(`[data-${k.list}]`);
+  const listOf = (k, btn) => btn.closest(`[data-${k.list}]`)
+    || btn.closest('[data-event], .card').querySelector(`[data-${k.list}]`);
 
   function relabel(list, kind) {
     rows(list, kind).forEach((row, i) => {
       const num = row.querySelector(`[data-${kind}-num]`);
       if (num) num.textContent = i + 1;
-      row.querySelector(`[data-${kind}-up]`).hidden = i === 0;
+      const up = row.querySelector(`[data-${kind}-up]`);
+      if (up) up.hidden = i === 0;
     });
   }
 
@@ -100,6 +102,7 @@
     row.querySelectorAll('input[list]').forEach(input =>
       window.GenewebAutocomplete?.enhance(input));
     window.autosize?.(row.querySelectorAll('textarea'));
+    window.setupFloatingPlaceholders?.(row);
   }
 
   function add(kind, btn) {
@@ -116,7 +119,12 @@
       }
     });
     row.setAttribute('data-' + kind, n);
-    (btn.closest(`[data-${kind}]`) || btn.parentElement).after(row);
+    const toggle = list.closest('.card')?.querySelector(':scope > .card-header [data-section]');
+    if (toggle?.getAttribute('aria-expanded') === 'false') setSection(toggle, false);
+    const at = btn.closest(`[data-${kind}]`);
+    if (at) at.after(row);
+    else if (list.contains(btn)) btn.parentElement.after(row);
+    else list.prepend(row);
     relabel(list, kind);
     k.added?.(list, row);
     bind(row);
@@ -131,7 +139,7 @@
       const row = add('witness', btn);
       row.querySelectorAll('select[name$="_kind"] option:not([value="godp"])')
         .forEach(option => option.remove());
-      row.querySelector(`input[type="radio"][value="${sex}"]`).checked = true;
+      row.querySelector('.sex-occ select').value = sex;
       row.querySelector('[data-witness-role]').textContent =
         btn.dataset[sex === 'F' ? 'godmother' : 'godfather'];
     });
@@ -141,11 +149,12 @@
    * selector, showing the godparents button and the godp kind on the events
    * whose witnesses may be godparents. */
   function setEvt(select) {
-    const list = select.closest('[data-event]')?.querySelector('[data-witnesses]');
+    const row = select.closest('[data-event]');
+    const list = row?.querySelector('[data-witnesses]');
     if (!list) return;
     const godp = GODP.includes(select.value);
     list.dataset.evt = select.value;
-    list.querySelector('[data-witness-godp]').hidden = !godp;
+    row.querySelector('[data-witness-godp]').hidden = !godp;
     list.querySelectorAll('option[value="godp"]').forEach(option =>
       option.classList.toggle('d-none', !godp));
   }
@@ -197,12 +206,9 @@
       if (prev?.hasAttribute('data-' + kind)) prev.before(row);
       relabel(list, kind);
       btn.focus();
-    } else if (KINDS[kind].keep && rows(list, kind).length === 1) {
-      row.querySelectorAll('input').forEach(input => { input.value = ''; });
-      row.querySelector('input')?.focus();
     } else {
       const target = row.nextElementSibling?.querySelector(`[data-${kind}-del]`)
-        || list.querySelector(`[data-${kind}-add]`);
+        || list.parentElement.querySelector(`[data-${kind}-add]`);
       row.remove();
       relabel(list, kind);
       target?.focus();
@@ -226,6 +232,20 @@
   const PEVENT_TYPE = 'select[id^="pevent_select"]';
   document.addEventListener('change', ev => {
     if (ev.target.matches(PEVENT_TYPE)) setEvt(ev.target);
+  });
+  // A sex letter sets the sex selector and goes on to the first name;
+  // the number field keeps only digits.
+  document.addEventListener('beforeinput', ev => {
+    const input = ev.target;
+    if (!input.matches?.('[data-sex-occ]') || !ev.data || /^\d+$/.test(ev.data)) return;
+    ev.preventDefault();
+    const l = ev.data.trim().toLowerCase();
+    const sex = l === input.dataset.male.toLowerCase() ? 'M'
+      : l === input.dataset.female.toLowerCase() ? 'F'
+      : { '?': 'N', n: 'N', m: 'M', h: 'M', f: 'F', w: 'F' }[l];
+    if (!sex) return;
+    input.nextElementSibling.value = sex;
+    document.getElementById(input.dataset.sexOcc + '_fn')?.focus();
   });
 
   /** Kind → map from "<list key>:<number>" to the number in page order. */

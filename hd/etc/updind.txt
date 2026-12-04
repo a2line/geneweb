@@ -19,7 +19,7 @@
 </head>
 <body%body_prop; id="person">
 %include;hed
-<div class="container-fluid ps-lg-0 pe-lg-3">
+<div class="container ps-lg-0 pe-lg-3">
 %message_to_wizard;
 %( do not use %include;menubar %)
 %include_menubar;
@@ -66,7 +66,7 @@
    lexicon entry, xdl its datalist attributes and xval its value. %)
 %define;string_item(xname,xnum,xlabel,xdl,xval)
   <div class="row" data-item="xnum">
-    <label for="xnamexnum" class="col-sm-2 col-form-label">[*xlabel]0</label>
+    <label for="xnamexnum" class="col-sm-2 col-form-label">[*xlabel]0 <span data-item-num></span></label>
     <div class="col-sm-6">
       <input type="text" class="form-control" name="xnamexnum" value="xval" id="xnamexnum" placeholder="[*xlabel]0"xdl>
     </div>
@@ -75,7 +75,6 @@
         title="[*insert::xlabel]0" aria-label="[*insert::xlabel]0">%nn;
         <i class="fa fa-plus fa-fw" aria-hidden="true"></i></button>
     </div>
-    %apply;row_tools("item")
   </div>
 %end;
 
@@ -140,9 +139,9 @@
 %define;one_pevent(xcnt)
   %if;(event.e_name != "#birt" and event.e_name != "#bapt" and event.e_name != "#deat" and event.e_name != "#buri" and event.e_name != "#crem")
     <div data-event="xcnt">
-    <div class="row">
-      <h5 class="col-2 col-form-label"><label for="pevent_selectxcnt" class="mb-0">[*event/events]0 %(xcnt needs a count fonction%)</label></h5>
-      <div class="col-4">
+    <div class="row g-2 align-items-center">
+      <h5 class="col-sm-2 col-form-label mb-0 d-flex align-items-center gap-2">%apply;row_up("event")<label for="pevent_selectxcnt" class="mb-0">[*event/events]0 <span data-event-num>xcnt</span></label></h5>
+      <div class="col-auto">
         %apply;selector_pevent(xcnt)
       </div>
       <div class="col">
@@ -150,7 +149,6 @@
           <input type="text" class="form-control fw-bold" name="e_namexcnt" value="%event.e_name;" id="e_namexcnt" placeholder="[*event/events]0" aria-label="[*custom event]">
         </div>
       </div>
-      %apply;row_tools("event")
     </div>
     <div class="row">
       <label for="e_placexcnt" class="col-2 col-form-label">[*place/places]0</label>
@@ -168,12 +166,13 @@
     </div>
     <div class="row mt-1">
       <label for="e_srcxcnt" class="col-2 col-form-label">[*source/sources]0</label>
-      <div class="col-10">
+      <div class="col d-flex align-items-center gap-1">
         %if;(event.e_src!="")
           <textarea class="form-control" name="e_srcxcnt" id="e_srcxcnt" rows="1" placeholder="[*source/sources]0" %l_on1s;>%event.e_src;</textarea>
         %else;
           <input class="form-control" name="e_srcxcnt" id="e_srcxcnt" placeholder="[*source/sources]0" value="%event.e_src;"%datalist_sources;>
         %end;
+        %apply;witness_add("")
       </div>
     </div>
     %apply;witnesses_open(xcnt, "")
@@ -181,8 +180,6 @@
       %apply;one_witness(xcnt, wcnt, "", "witness")
     %end;
     </div>
-    %apply;row_add("event","event/events")
-    <hr>
     </div>
   %end;
 %end;
@@ -264,12 +261,13 @@
     </div>
     <div class="row mt-1">
       <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
-      <div class="col-sm-10">
+      <div class="col d-flex align-items-center gap-1">
         %if;(event.e_src!="")
           <textarea class="form-control" name="e_srcxcnt" id="e_srcxcnt" rows="1" placeholder="[*source/sources]0" %l_on1s;>%event.e_src;</textarea>
         %else;
           <input class="form-control" name="e_srcxcnt" id="e_srcxcnt" placeholder="[*source/sources]0" value="%event.e_src;"%datalist_sources;>
         %end;
+        %apply;witness_add("evt_name")
       </div>
     </div>
     %apply;witnesses_open(xcnt, "evt_name")
@@ -363,8 +361,9 @@
   </div>
   <div class="row mt-1">
     <label for="e_srcxcnt" class="col-sm-2 col-form-label">[*source/sources]0</label>
-    <div class="col-sm-10">
+    <div class="col d-flex align-items-center gap-1">
       <input type="text" class="form-control" name="e_srcxcnt" value="" id="e_srcxcnt" placeholder="[*source/sources]0"%if;("evt_name" = "#buri" or "evt_name" = "#crem") onfocus='set_buri(xcnt)'%end;>
+      %apply;witness_add("evt_name")
     </div>
   </div>
   %apply;witnesses_open(xcnt, "evt_name")
@@ -429,14 +428,12 @@
     %end;
   </div>
 
-  <div class="row g-3">
-  <div class="col-xxl-8">
-  <div class="card">
+  <div class="card mt-1">
     <h2 class="card-header%if;(mrg=1) mt-5%end;">%nn;
       %if;(mrg=1)[*merge::person/persons]1%nn;
       %else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;
     </h2>
-    <div class="card-body">
+    <div class="card-body py-1">
       <h5 class="card-title"><b>[*other action][:] </b>
         %if;(first_name!="?" and surname!="?")
           <a href="%prefix;m=MEDIA&%access;">%if;has_image;[*modify::]/[delete::]/[add picture]%else;[*add picture]%end;</a>%nn;
@@ -579,9 +576,9 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("birth","birth")
-    <div class="card-body">
+    <div class="card-body py-1">
       <div class="d-none">
         [*born]2…
         <label for="birth_place">[*place/places]0</label>
@@ -601,9 +598,9 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("baptism","baptism")
-    <div class="card-body">
+    <div class="card-body py-1">
       <div class="d-none">
         [*baptized]2…
         <label for="bapt_place">[*place/places]0</label>
@@ -623,9 +620,9 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("death","death")
-    <div class="card-body">
+    <div class="card-body py-1">
       <div class="d-none">
         <table style="border-width:1px;width:700px">
           <tr>
@@ -679,9 +676,9 @@
     </div>
   </div>
 
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("burial","burial")
-    <div class="card-body">
+    <div class="card-body py-1">
       <div class="d-none">
         <table style="border-width:1px;width:700px">
           <tr>
@@ -711,7 +708,6 @@
         %apply;one_empty_specific_pevent%with;%next_pevent;%and;#buri%end;
         %incr_next_pevent;
       %end;
-      <hr>
       %if;has_pevent_cremation;
         %foreach;pevent;
           %apply;one_specific_pevent(cnt, "#crem")
@@ -723,11 +719,10 @@
     </div>
   </div>
 
-  <div class="card">
-    %apply;card_header("events","event/events")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header_add("events","event/events","event","event/events")
+    <div class="card-body py-1">
       <div data-events>
-        %apply;row_add("event","event/events")
         %foreach;pevent;
           %apply;one_pevent(cnt)
         %end;
@@ -737,7 +732,7 @@
 
 %define;relation_type(xx)
   <div class="row">
-    <h5 class="col-sm-2 col-form-label"><label for="rxx_type" class="mb-0">[*relation/relations]0 <span data-relation-num>xx</span></label></h5>
+    <h5 class="col-sm-2 col-form-label mb-0 d-flex align-items-center gap-2">%apply;row_up("relation")<label for="rxx_type" class="mb-0">[*relation/relations]0 <span data-relation-num>xx</span></label></h5>
     <div class="col-sm-auto">
       <select class="form-select" name="rxx_type" id="rxx_type">
         <option value="Undef"%if;relation.rt_empty; selected%end;>-</option>
@@ -748,18 +743,15 @@
         <option value="FosterParent"%if;relation.rt_foster_parent;%sp;selected%end;>[*foster father/foster mother/foster parents]2</option>
       </select>
     </div>
-    %apply;row_tools("relation")
   </div>
 %end;
 
 %( Relation xcnt: its type and its father and mother (r<xcnt>_*). %)
 %define;one_rparents(xcnt)
   <div data-relation="xcnt">
-    <hr>
     %apply;relation_type(xcnt)
     %apply;one_relation(xcnt,"fath","r_father",[M/F]0)
     %apply;one_relation(xcnt,"moth","r_mother",[M/F]1)
-    %apply;row_add("relation","relation/relations")
   </div>
 %end;
 
@@ -805,11 +797,10 @@
   </div>
 %end;
 
-  <div class="card">
-    %apply;card_header("relations","relation/relations")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header_add("relations","relation/relations","relation","relation/relations")
+    <div class="card-body py-1">
       <div data-relations>
-        %apply;row_add("relation","relation/relations")
         %if;has_relations;
           %foreach;relation;
             %apply;one_rparents(cnt)
@@ -823,10 +814,9 @@
 
 %define;one_title(xcnt)
   <div data-title="xcnt">
-  <hr>
   <div class="mb-3">
     <div class="row">
-      <label for="t_identxcnt" class="col-form-label col-sm-2">[*title/titles]0</label>
+      <div class="col-sm-2 col-form-label d-flex align-items-center gap-2">%apply;row_up("title")<label for="t_identxcnt">[*title/titles]0 <span data-title-num>xcnt</span></label></div>
       <div class="col-sm-4">
         <input type="text" class="form-control" name="t_identxcnt" value="%title.t_ident;" id="t_identxcnt" placeholder="[*title/titles]0"%datalist_titles;>
       </div>
@@ -834,7 +824,6 @@
       <div class="col-sm-3">
         <input type="text" class="form-control" name="t_placexcnt" value="%title.t_estate;" id="t_placexcnt" placeholder="[*estate]0"%datalist_estates;>
       </div>
-      %apply;row_tools("title")
     </div>
     <div class="row">
       <label for="t_namexcnt" class="col-form-label col-sm-2">[*name]0</label>
@@ -853,15 +842,13 @@
   </div>
   %apply;date([*begin]0, "t_date_startxcnt", "title_date_start", "")
   %apply;date([*end]0, "t_date_endxcnt", "title_date_end", "")
-  %apply;row_add("title","title/titles")
   </div>
 %end;
 
-  <div class="card">
-    %apply;card_header("titles","title/titles")
-    <div class="card-body">
+  <div class="card mt-1">
+    %apply;card_header_add("titles","title/titles","title","title/titles")
+    <div class="card-body py-1">
       <div data-titles>
-        %apply;row_add("title","title/titles")
         %if;has_titles;
           %foreach;title;
             %apply;one_title(cnt)
@@ -873,16 +860,14 @@
     </div>
   </div>
 
-  </div>
-  <div class="col-xxl-4">
-  <div class="card">
+  <div class="card mt-1">
     %apply;card_header("notes","note/notes")
     <div class="d-inline-flex flex-column">
       <div class="col py-1">
         %include;toolbar
       </div>
       <div class="row">
-        <div class="d-flex flex-column col-12 col-lg-9 col-xxl-12">
+        <div class="d-flex flex-column col-9">
           <textarea class="form-control insert-character-target no-clear-button ms-2" id="notes_comments" name="notes" rows="16">%notes;</textarea>%sq;
           <button type="submit" class="btn btn-outline-primary btn-lg mx-auto py-3 px-5 my-3" title="[*validate/delete]0" aria-label="[*validate/delete]0">
             <span class="fw-bold text-uppercase">[*validate/delete]0</span><i class="fa fa-share fa-rotate-180 fa-fw ms-2" aria-hidden="true"></i>
@@ -893,8 +878,6 @@
         </div>
       </div>
     </div>
-  </div>
-  </div>
   </div>
 %apply;witness_template()
 <template id="tpl_event">%apply;one_pevent("99999")</template>
