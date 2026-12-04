@@ -67,11 +67,9 @@
 %define;string_item(xname,xnum,xlabel,xdl,xval)
   <div class="row" data-item="xnum">
     <label for="xnamexnum" class="col-sm-2 col-form-label">[*xlabel]0 <span data-item-num></span></label>
-    <div class="col-sm-6">
+    <div class="col-sm-6 d-flex align-items-center gap-1">
       <input type="text" class="form-control" name="xnamexnum" value="xval" id="xnamexnum" placeholder="[*xlabel]0"xdl>
-    </div>
-    <div class="col-auto">
-      <button type="button" class="btn btn-sm link-primary" data-item-add
+      <button type="button" class="btn btn-sm link-primary px-1" data-item-add
         title="[*insert::xlabel]0" aria-label="[*insert::xlabel]0">%nn;
         <i class="fa fa-plus fa-fw" aria-hidden="true"></i></button>
     </div>
@@ -429,7 +427,7 @@
   </div>
 
   <div class="card mt-1">
-    <h2 class="card-header border-0%if;(mrg=1) mt-5%end;">%nn;
+    <h2 class="card-header border-0 pb-0%if;(mrg=1) mt-5%end;">%nn;
       %if;(mrg=1)[*merge::person/persons]1%nn;
       %else;[*modify::person/persons]0%end;[:] %first_name; %surname;%if;(occ!="0") (%occ)%end;
     </h2>

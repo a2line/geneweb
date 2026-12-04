@@ -25,9 +25,11 @@
   const byToken = (v, list, n) => v.replace(TOKEN, n);
 
   const KINDS = {
-    // Witnesses of event <list number>: fields e0_witn0* in the template.
+    // Witnesses of event <list number>: fields e0_witn0* in the template;
+    // the source line adds at their head, the first one hides its own add.
     witness: {
       list: 'witnesses',
+      head: true,
       listKey: list => list.dataset.witnesses,
       rename: (v, list, n) =>
         v.replace(/e0_witn0(?!\d)/g, `e${list.dataset.witnesses}_witn${n}`),
@@ -102,6 +104,8 @@
       }
       const up = row.querySelector(`[data-${kind}-up]`);
       if (up) up.hidden = i === 0;
+      const ins = KINDS[kind].head && row.querySelector(`[data-${kind}-add]`);
+      if (ins) ins.hidden = i === 0;
     });
     const count = list.closest('.card')
       ?.querySelector(`:scope > .card-header:has([data-${kind}-add]) [data-section-count]`);
@@ -116,6 +120,8 @@
       window.GenewebAutocomplete?.enhance(input));
     window.autosize?.(row.querySelectorAll('textarea'));
     window.setupFloatingPlaceholders?.(row);
+    row.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el =>
+      window.bootstrap?.Tooltip.getOrCreateInstance(el, { container: 'body' }));
   }
 
   function add(kind, btn, focus = true) {

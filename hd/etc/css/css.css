@@ -3036,7 +3036,7 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
 }
 
 /* Rule between consecutive rows of a list of the forms (upd_form.js). */
-#updform :is([data-event] + [data-event], [data-witness] + [data-witness],
+#updform :is([data-event] + [data-event], [data-witness],
     [data-title] + [data-title], [data-relation] + [data-relation],
     [data-child] + [data-child]) {
   border-top: var(--bs-border-width) solid var(--bs-border-color);

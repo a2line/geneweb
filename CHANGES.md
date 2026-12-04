@@ -703,7 +703,8 @@
   create selector, kind and buttons, then its number and sex, its first
   name and its surname. As in templm, a sex letter typed in the number
   field sets the sex selector beside it and goes on to the first name,
-  both fields colored after the sex. The dates of birth and death of a
+  both fields colored after the sex, a tooltip explaining it; the person
+  picker fills the number, 0 included, and the sex. The dates of birth and death of a
   person to create show the expected digits (`JJ/MM/AAAA`) instead of
   unit labels, kept for screen readers, so that the place and subplace
   get more room; the tooltip of the year lists its precision prefixes

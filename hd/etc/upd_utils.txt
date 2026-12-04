@@ -308,11 +308,12 @@
    goes on to the first name (upd_form.js); the fields are colored after the
    sex, the one of the person linked, else of the person to create. %)
 %define;sex_occ(xvar,xx)
-  <div class="input-group flex-nowrap w-auto sex-occ">
+  <div class="input-group flex-nowrap sex-occ">
     <input type="text" class="form-control text-center px-1 no-clear-button" name="xvar_occ" id="xvar_occ"
-      size="3" maxlength="5" value="%if;(xx.occ!="0")%xx.occ;%end;" placeholder="[M/F]0/[M/F]1"
-      data-sex-occ="xvar" data-male="[M/F]0" data-female="[M/F]1"
-      title="[*number]0 – [*sex] ([M/F]0, ?, [M/F]1)" aria-label="[*number]0 – [*sex] ([M/F]0, ?, [M/F]1)">
+      size="3" maxlength="5" value="%if;(xx.occ!="0" or (xx.link and xx.surname!=""))%xx.occ;%end;" placeholder="[M/F]0/[M/F]1"
+      data-sex-occ="xvar" data-male="[M/F]0" data-female="[M/F]1" data-bs-toggle="tooltip" data-bs-html="true"
+      data-bs-trigger="hover focus" aria-label="[*number]0 – [*sex] ([M/F]0, ?, [M/F]1)"
+      title="<b>[*sex]</b>[:] [sex letter help]<br><b>[*number]0</b>[:] [homonym number help]">
     <select class="form-select ps-1 pe-4" name="xvar_sex" id="xvar_sex" tabindex="-1" aria-label="[*sex]">
       <option value="N">?</option>
       <option value="M"%if;(xx.create.sex="male" or (xx.link and xx.sex=0)) selected%end;>[M/F]0</option>
@@ -329,7 +330,7 @@
   <div data-witness="wcnt">
     <div class="row align-items-center">
       <h5 class="col-sm-2 col-form-label mb-0">[*witness/witness/witnesses]0 <span data-witness-num>wcnt</span>%nn;
-        <small class="d-block fw-normal text-body-secondary" data-witness-role>%nn;
+        <small class="d-block fw-normal text-body-secondary ps-2" data-witness-role>%nn;
           %if;(ww_kind="godp")
             %if;(ww.sex=0 or ww.create.sex="male")[godfather/godmother/godparents]0%nn;
             %elseif;(ww.sex=1 or ww.create.sex="female")[godfather/godmother/godparents]1%nn;
@@ -364,7 +365,7 @@
       </div>
     </div>
     <div class="row align-items-center">
-      <div class="col-sm-2 d-flex justify-content-sm-end">
+      <div class="col-sm-2">
         %apply;sex_occ("excnt_witnwcnt","ww")
       </div>
       <div class="col">

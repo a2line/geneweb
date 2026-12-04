@@ -12516,6 +12516,15 @@ pt: início
 sv: hem
 tr: ev
 
+    homonym number help
+de: Ziffern, die Personen mit gleichem Vor- und Nachnamen unterscheiden, standardmäßig 0
+en: digits telling apart the people with the same first name and surname, 0 by default
+es: cifras que distinguen a las personas con el mismo nombre y apellido, 0 por defecto
+fr: chiffres distinguant les homonymes (mêmes prénom et nom), 0 par défaut
+it: cifre che distinguono le persone con lo stesso nome e cognome, 0 per impostazione predefinita
+nl: cijfers die personen met dezelfde voor- en achternaam onderscheiden, standaard 0
+pt: algarismos que distinguem as pessoas com o mesmo nome e apelido, 0 por omissão
+
     horizontal tree
 co: arburiscenza ascendente
 de: horizontaler Baum
@@ -21596,6 +21605,15 @@ sk: pohlavie
 sl: spol
 sv: kön
 tr: cinsiyet
+
+    sex letter help
+de: M, F oder ? (unbekannt) eingeben: das Feld nimmt die Farbe des Geschlechts an und der Cursor springt zum Vornamen; die Liste daneben stellt es ebenfalls ein
+en: type M, F or ? (unknown): the field takes the color of the sex and the cursor goes on to the first name; the list beside sets it too
+es: escriba M, F o ? (desconocido): el campo toma el color del sexo y el cursor pasa al nombre; la lista de al lado también lo fija
+fr: tapez H, F ou ? (inconnu) : le champ prend la couleur du sexe et le curseur passe au prénom ; la liste à côté le règle aussi
+it: digitare M, F o ? (sconosciuto): il campo prende il colore del sesso e il cursore passa al nome; anche la lista accanto lo imposta
+nl: typ M, V of ? (onbekend): het veld krijgt de kleur van het geslacht en de cursor gaat naar de voornaam; de lijst ernaast stelt het ook in
+pt: digite M, F ou ? (desconhecido): o campo assume a cor do sexo e o cursor passa ao nome próprio; a lista ao lado também o define
 
     short display
 af: beknopte weergawe
