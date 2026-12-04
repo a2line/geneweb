@@ -43,9 +43,13 @@
         %apply;nav_item("sources","star","","lg",[*source/sources]1)
         %apply;nav_item("comments","file-lines","","lg",[*note/notes]1)
       </nav>
-      <button type="button" class="btn btn-sm link-secondary position-absolute top-50 end-0 translate-middle-y me-2" data-sections
-        title="[*collapse or expand all sections]" aria-label="[*collapse or expand all sections]">%nn;
-        <i class="fa fa-compress fa-fw" aria-hidden="true"></i></button>
+      <div class="position-absolute top-50 end-0 translate-middle-y me-2 d-flex align-items-center gap-4">
+        <button type="button" class="btn btn-sm link-secondary" data-sections
+          title="[*collapse or expand all sections]" aria-label="[*collapse or expand all sections]">%nn;
+          <i class="fa fa-compress fa-fw" aria-hidden="true"></i></button>
+        <button type="submit" class="btn btn-sm btn-primary fw-bold" title="[*validate/delete]0">%nn;
+          OK<i class="fa fa-share fa-rotate-180 fa-fw ms-1" aria-hidden="true"></i></button>
+      </div>
     </nav>
   </div>
 %end;
@@ -251,15 +255,11 @@
               %end;
             </div>
             %if;(cnt=2)
-              <div class="col-12 d-flex align-items-center mt-3">
+              <div class="col-12 mt-2">
                 <div class="form-check ms-3">
                   <input type="checkbox" class="form-check-input" name="nsck" id="nsck" value="on"%if;(os=3) checked%end;>
                   <label for="nsck" class="form-check-label">[*no sexes check]</label>
                 </div>
-                <button type="submit" class="btn btn-outline-primary col-3 ms-auto me-3" title="[*validate/delete]0" aria-label="[*validate/delete]0">
-                  <span class="fw-bold text-uppercase visually-hidden">[*validate/delete]0</span>
-                  OK <i class="fa fa-share fa-rotate-180 fa-fw ms-1" aria-hidden="true"></i>
-                </button>
               </div>
             %end;
           %end;
@@ -369,10 +369,11 @@
           %end;
         </div>
         %if;(not roglo)
-          <div class="col-sm-1">
-            <label class="form-check-label">
-              <input type="checkbox" name="rdsrc" value="on" %if;(evar_rdsrc="on")checked%end;>
-            </label>
+          <div class="col-sm-1 d-flex align-items-center">
+            <div class="form-check mb-0" data-bs-toggle="tooltip" title="[*keep as default source]">
+              <input type="checkbox" class="form-check-input" name="rdsrc" id="rdsrc" value="on"%if;(evar_rdsrc="on") checked%end;>
+              <label for="rdsrc" class="form-check-label visually-hidden">[*keep as default source]</label>
+            </div>
           </div>
         %end;
       </div>
@@ -385,7 +386,7 @@
   %end;
 
   <div class="card mt-1">
-    <h3 class="card-header p-1 text-center fs-4 fw-normal" id="comments">[*family notes]</h3>
+    %apply;card_header("comments",[*family notes])
     <div class="card-body py-1 m-2">
       <div class="py-1">
         %include;toolbar

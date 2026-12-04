@@ -3045,7 +3045,11 @@ li:hover > .ps-act, li:focus-within > .ps-act { opacity: 1; }
 }
 
 /* Number and sex field (sex_occ macro): the sex colored, the number white
-   for its contrast. */
+   for its contrast, the arrow of the sex close to its letter. */
+#updform .sex-occ > select {
+  padding-right: 1.75rem;
+  background-position: right .4rem center;
+}
 #updform .sex-occ:has(option[value="M"]:checked) > select {
   background-color: var(--bs-primary-bg-subtle);
 }

@@ -693,11 +693,12 @@
   larger targets of touch screens. A rule separates the consecutive
   events, witnesses, titles, relations and children only, and the
   buttons of the rows lose their frame, keeping a visible hover and
-  focus. Each section but the notes collapses to a one-line summary of
-  its values from its whole header, the browser remembering the
-  collapsed sections of each form; the navigation bar, as wide as the
-  form, expands the section it leads to, and its button collapses or
-  expands them all. The links
+  focus. Each section collapses to a one-line summary of its values
+  from its whole header, the values changed since the form opened in
+  bold, the browser remembering the collapsed sections of each form;
+  the navigation bar, as wide as the form, expands the section it leads
+  to, and its buttons collapse or expand them all and submit the form,
+  replacing the submit buttons of the first sections. The links
   modifying a person open it in a new tab, the form staying open. The
   person form loses its line of other actions (picture, merge, delete),
   in its menu bar, its title leaves its first section, which collapses
@@ -707,8 +708,8 @@
   "comment". The father and
   the mother of a relation are marked "(him)" and "(her)" and by a
   colored border. The family form lists the children before the events,
-  each child on one line under column headings, and its "no sexes
-  check" box shares the line of its first submit button.
+  each child on one line under column headings, and its box keeping
+  the family source as the default source gets a label and a tooltip.
 - A witness takes two lines instead of four: its number, link or
   create selector, kind and buttons, then its number and sex, its first
   name and its surname. As in templm, a sex letter typed in the number

@@ -13573,6 +13573,15 @@ sl: julijanski dan
 sv: juliansk dag
 tr: jülyen günü
 
+    keep as default source
+de: diese Quelle als Standardquelle der nächsten Familien behalten
+en: keep this source as the default source of the next families
+es: conservar esta fuente como fuente por defecto de las familias siguientes
+fr: garder cette source comme source par défaut des familles suivantes
+it: mantenere questa fonte come fonte predefinita delle famiglie successive
+nl: deze bron bewaren als standaardbron van de volgende gezinnen
+pt: manter esta fonte como fonte por omissão das famílias seguintes
+
     keep the spelling
 de: beizubehaltende Schreibweise
 en: spelling to keep

@@ -204,20 +204,47 @@
     btn.querySelector('i').classList.replace(show ? 'fa-eye' : 'fa-eye-slash', show ? 'fa-eye-slash' : 'fa-eye');
   }
 
-  /** One-line summary of a section: the filled values of its fields, a
-   * surname following its first name without separator. */
+  const PERSON_PART = /^(.*?)_?(fn|first_name|sn|surname|occ)$/;
+  const DATE_PART = /^(.+)_(dd|mm|yyyy)$/;
+  const EVENT_TYPE = 'select[id^="pevent_select"], select[id^="fevent_select"]';
+
+  /** One-line summary of a section: the filled values of its fields, bold
+   * when changed since the form opened. An event starts with its type, a
+   * person reads "first name surname (number)", without the surname of its
+   * placeholder (the father's), and a date reads day/month/year. */
   function summary(card) {
     const parts = [];
-    let fn = null;
-    card.querySelectorAll('input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea')
+    const persons = {};
+    let date = null;
+    card.querySelectorAll(`input:not([type="hidden"], [type="radio"], [type="checkbox"]), textarea, ${EVENT_TYPE}`)
       .forEach(field => {
-        const v = field.value.trim().replace(/\s+/g, ' ');
-        if (v === '' || v === '0' || field.closest('.d-none')) return;
-        if (fn !== null && field.name === fn + '_sn') parts.push(parts.pop() + ' ' + v);
-        else parts.push(v);
-        fn = field.name.endsWith('_fn') ? field.name.slice(0, -3) : null;
+        if (field.closest('.d-none')) return;
+        const opt = field.tagName === 'SELECT' && field.selectedOptions[0];
+        const v = (opt ? (opt.value && opt.text) || '' : field.value).trim().replace(/\s+/g, ' ');
+        const changed = opt ? !opt.defaultSelected : field.value !== field.defaultValue;
+        const person = field.name?.match(PERSON_PART);
+        const day = field.name?.match(DATE_PART);
+        if (!day) date = null;
+        if (v === '' || v === '0' || (person?.[2] === 'sn' && v === field.placeholder)) return;
+        if (person) {
+          const key = { first_name: 'fn', surname: 'sn' }[person[2]] ?? person[2];
+          const p = persons[person[1]] ??= parts[parts.push({ fn: '', sn: '', occ: '' }) - 1];
+          p[key] = v;
+          p.changed ||= changed;
+        } else if (day && date?.key === day[1]) {
+          date.text += '/' + v;
+          date.changed ||= changed;
+        } else {
+          const part = { text: v, changed };
+          parts.push(part);
+          if (day) date = Object.assign(part, { key: day[1] });
+        }
       });
-    return parts.join(' · ');
+    return parts.flatMap((p, i) => {
+      const text = p.text ?? `${p.fn} ${p.sn}`.trim() + (p.occ && ` (${p.occ})`);
+      const node = p.changed ? Object.assign(document.createElement('b'), { textContent: text }) : text;
+      return i ? [' · ', node] : [node];
+    });
   }
 
   /** Collapses or expands the section of a card_header toggle, saving the
@@ -228,7 +255,7 @@
     [...card.children].forEach(el => { if (el !== header) el.hidden = collapse; });
     btn.setAttribute('aria-expanded', String(!collapse));
     btn.querySelector('i').classList.toggle('fa-rotate-270', collapse);
-    header.querySelector('[data-section-summary]').textContent = collapse ? summary(card) : '';
+    header.querySelector('[data-section-summary]').replaceChildren(...(collapse ? summary(card) : []));
     if (!save) return;
     const key = sectionKey(btn);
     const keys = collapsed().filter(k => k !== key);

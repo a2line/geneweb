@@ -39,9 +39,13 @@
         %apply;nav_item("titles","award","","lg",[*title/titles]1)
         %apply;nav_item("notes","file-lines","","lg",[*note/notes]1)
       </nav>
-      <button type="button" class="btn btn-sm link-secondary position-absolute top-50 end-0 translate-middle-y me-2" data-sections
-        title="[*collapse or expand all sections]" aria-label="[*collapse or expand all sections]">%nn;
-        <i class="fa fa-compress fa-fw" aria-hidden="true"></i></button>
+      <div class="position-absolute top-50 end-0 translate-middle-y me-2 d-flex align-items-center gap-4">
+        <button type="button" class="btn btn-sm link-secondary" data-sections
+          title="[*collapse or expand all sections]" aria-label="[*collapse or expand all sections]">%nn;
+          <i class="fa fa-compress fa-fw" aria-hidden="true"></i></button>
+        <button type="submit" class="btn btn-sm btn-primary fw-bold" title="[*validate/delete]0">%nn;
+          OK<i class="fa fa-share fa-rotate-180 fa-fw ms-1" aria-hidden="true"></i></button>
+      </div>
     </nav>
   </div>
 %end;
@@ -530,10 +534,6 @@
             <input type="text" class="form-control" name="src" id="src" placeholder="[*source/sources]0" value="%sources;"%datalist_sources;>
           %end;
         </div>
-        <button type="submit" class="btn btn-primary btn-sm col-1 mx-auto">
-          [*validate/delete]0<i class="fa fa-share fa-rotate-180 ms-2" aria-hidden="true"></i>
-          <span class="visually-hidden fw-bold">[*validate/delete]0</span>
-        </button>
       </div>
       %if;roglo;
         %include;upd_sign
@@ -823,7 +823,7 @@
   </div>
 
   <div class="card mt-1">
-    <h3 class="card-header p-1 text-center fs-4 fw-normal" id="notes">[*individual notes]</h3>
+    %apply;card_header("notes",[*individual notes])
     <div class="card-body py-1 m-2">
       <div class="py-1">
         %include;toolbar

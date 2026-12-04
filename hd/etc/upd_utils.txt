@@ -316,7 +316,7 @@
       size="3" maxlength="5" value="xval" placeholder="[M/F]0/[M/F]1"
       data-sex-occ="xnext" data-male="[M/F]0" data-female="[M/F]1"
       aria-label="[*number]0 – [*sex] ([M/F]0, ?, [M/F]1)">
-    <select class="form-select flex-grow-0 w-auto ps-1 pe-4" name="xsex" id="xsex" tabindex="-1" aria-label="[*sex]">
+    <select class="form-select flex-grow-0 w-auto ps-1" name="xsex" id="xsex" tabindex="-1" aria-label="[*sex]">
       <option value="N">?</option>
       <option value="M"%if;("xsx"="M") selected%end;>[M/F]0</option>
       <option value="F"%if;("xsx"="F") selected%end;>[M/F]1</option>
