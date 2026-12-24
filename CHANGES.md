@@ -1338,6 +1338,18 @@ The release is published by one job once the binaries of all the systems are
 built, with the text of `.github/release-notes.md`. The version told by the
 programs follows the tags without annotation too.
 
+## Docker
+- An image started without base creates it in the volume again: `gwc` wrote it
+  in the default bases folder, and `gwsetup` read the bases there.
+- The missing base is imported from `<base>.gw` or `<base>.ged` when the volume
+  holds one. A base whose `.gwf` file is missing is no longer replaced by an
+  empty one.
+- `GWD_ARGS` gives more options to `gwd`, such as `--trusted-proxy`.
+- `GWSETUP_IP`, without effect since `-only` is ignored, is replaced by
+  `GWSETUP_INTERFACE`: `127.0.0.1` by default, out of reach of the published
+  ports, `0.0.0.0` to open `gwsetup`, which has no password.
+- `docker/docker-compose.yml` is an example for Docker Compose.
+
 # GeneWeb version 7.1.0~beta2
 After 20 months of development, this release represents a major evolution of
 GeneWeb with over 1000 commits and 300 merged pull requests. The work has been
