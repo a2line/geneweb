@@ -681,6 +681,9 @@ The changes that may need a new setting are listed in
   (`folder=a/b`).
 - The actions of the carrousel (send, delete, restore an image) accept
   the person by its key (`p`, `n`, `oc`) as well as by its index.
+- New base variable `contact_url`, the address (a page or `mailto:`) of the
+  person in charge of the base: the list of the bases shows it when the base
+  asked for cannot be opened.
 
 ## Gwsetup
 - Bind `127.0.0.1` instead of resolving `localhost`, which selects the
