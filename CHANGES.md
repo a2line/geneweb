@@ -1334,6 +1334,10 @@ images (`test/gwd/pages.t`, `notes.t` and `media.t`). These cram tests replace
 the scripts `test/run_gw_test.sh` and `test/gwu_test.sh` and their archive of
 images, which are removed.
 
+The release is published by one job once the binaries of all the systems are
+built, with the text of `.github/release-notes.md`. The version told by the
+programs follows the tags without annotation too.
+
 # GeneWeb version 7.1.0~beta2
 After 20 months of development, this release represents a major evolution of
 GeneWeb with over 1000 commits and 300 merged pull requests. The work has been
