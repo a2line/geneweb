@@ -14,6 +14,12 @@
   descendants, and the lists of the surnames of the ancestors. The one with the
   places (`m=A&t=E`) and the one of the branches (`m=A&t=F`) only give the dates
   and places of the persons whose data the user can see.
+- A semi-public person whose first name, surname or number changes, apart from
+  case and accents, loses this access: the consent file and the account of the
+  friend no longer match. The forms of a person and of the names of the children
+  warn about it, the change in place asks to confirm, the books of first names
+  and surnames too, with the list of these persons, and the tool that checks the
+  data names them after its correction.
 - `gwc` no longer makes SemiPublic, even when Private, the persons whose key is
   in the `friend_passwd_file`: an account is not a consent. Without `-rgpd`, the
   access rights are those of the `.gw` file. With it, the names of the consent
