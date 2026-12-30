@@ -10,6 +10,10 @@
   person picker, the relationship matrix, the data of the cousins and, with
   `access_by_key=yes`, the links, as in the pages. The periods of the
   generations only count the dates the user can see.
+- So do the indexes of the descendants and of their spouses, the trees of the
+  descendants, and the lists of the surnames of the ancestors. The one with the
+  places (`m=A&t=E`) and the one of the branches (`m=A&t=F`) only give the dates
+  and places of the persons whose data the user can see.
 - `gwc` no longer makes SemiPublic, even when Private, the persons whose key is
   in the `friend_passwd_file`: an account is not a consent. Without `-rgpd`, the
   access rights are those of the `.gw` file. With it, the names of the consent
