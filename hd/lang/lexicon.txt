@@ -11385,6 +11385,40 @@ nl: aantekeningen over het gezin
 pt: notas familiares
 sv: anteckningar om familjen
 
+    family places
+af: plekke van die gesin
+ar: أماكن العائلة
+bg: места на семейството
+br: lecʼhioù ar familh
+ca: llocs de la família
+co: lochi di a famiglia
+cs: místa rodiny
+da: familiens steder
+de: Orte der Familie
+en: places of the family
+eo: lokoj de la familio
+es: lugares de la familia
+et: perekonna kohad
+fi: perheen paikat
+fr: lieux de la famille
+he: מקומות המשפחה
+is: staðir fjölskyldunnar
+it: luoghi della famiglia
+lt: šeimos vietos
+lv: ģimenes vietas
+nl: plaatsen van het gezin
+no: familiens steder
+oc: lòcs de la familha
+pl: miejsca rodziny
+pt: lugares da família
+ro: localitățile familiei
+ru: места семьи
+sk: miesta rodiny
+sl: kraji družine
+sv: familjens orter
+tr: aile yerleri
+zh: 家庭地点
+
     family source
 co: fonte di famiglia
 de: Quellenangabe-Familie

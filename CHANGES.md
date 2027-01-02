@@ -143,6 +143,13 @@
 - The link of a person can be pasted in the fields of its key, without opening
   the person picker: a wiki link or the URL of a page of the person. It replaces
   the person of the line, green when the person exists, else red.
+- An empty place field lists the places of the family, the most used first with
+  their number: those of the form, those of the parents and of the children
+  already in the base, and for a person those of its parents. The arrow down then
+  Tab copy the first one. A place with a subplace is listed as it is, and without
+  its subplace. From the first letter the list is narrowed, then these places
+  head the usual suggestions. No option is needed; the places of the witnesses
+  are not counted.
 - The person picker sorts the namesakes by date.
 - An entry of the autocompletion reached with the arrows stays selected when the
   results arrive: Enter pressed just after them submitted the form.

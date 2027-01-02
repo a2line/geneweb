@@ -78,6 +78,10 @@
 .gw-ac-local .gw-ac-col-internal { border-right: none; }
 .gw-ac-local .gw-ac-col-fuzzy { display: none; }
 
+/* The entries known without a search, alone in the first column */
+.gw-ac-start .gw-ac-col { border-right: none; }
+.gw-ac-start .gw-ac-col:not(.gw-ac-col-prefix) { display: none; }
+
 .gw-ac-col-header {
   display: flex;
   justify-content: space-between;
@@ -146,7 +150,8 @@
   color: var(--gw-ac-match);
 }
 
-/* Entry marked by the adapter of the field, its note, and its records */
+/* Entry marked by the adapter of the field, its note, its count among the
+   entries known without a search, and its records */
 .gw-ac-marked::before {
   content: '✓';
   margin-right: 4px;
@@ -171,7 +176,16 @@
   font-weight: normal;
   text-align: end;
 }
-.gw-ac-note + .gw-ac-records { margin-left: 0; }
+.gw-ac-times {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.gw-ac-note + .gw-ac-times,
+.gw-ac-note + .gw-ac-records,
+.gw-ac-times + .gw-ac-records { margin-left: 0; }
 /* The tick of a valid field, small, before the cross of clearinput.js */
 .form-control.is-valid[data-clear-initialized] {
   padding-right: 50px !important;

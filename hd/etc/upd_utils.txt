@@ -2,7 +2,6 @@
 %define;attr(xx,yy)%if;(b.datalist_xx=1 or b.rpc_datalist=1) list="datalist_xx"%end; data-book="yy"%end;
 %let;datalist_fnames;%apply;attr("fnames","fn")%in;
 %let;datalist_snames;%apply;attr("snames","sn")%in;
-%let;datalist_places;%if;(b.datalist_places=1 or b.rpc_datalist=1 or b.datalist_communes_fr=1) list="datalist_places"%end; data-book="place"%in;
 %let;datalist_subplaces;%if;(b.datalist_places=1 or b.rpc_datalist=1) list="datalist_subplaces"%end;%in;
 %let;datalist_occupations;%apply;attr("occupations","occu")%in;
 %let;datalist_sources;%apply;attr("sources","src")%in;
@@ -284,7 +283,7 @@
    xattr: attributes of both fields; xval: the place. %)
 %define;place_input(xname,xattr,xval)
   <div class="d-flex flex-column flex-sm-row gap-1">
-    <input type="text" class="form-control" name="xname" id="xname" value="xval" maxlength="200" placeholder="[*place/places]0"%datalist_places; xattr>
+    <input type="text" class="form-control" name="xname" id="xname" value="xval" maxlength="200" placeholder="[*place/places]0" list="datalist_places" data-book="place" xattr>
     <input type="text" class="form-control" name="xname_sub" id="xname_sub" maxlength="200" placeholder="[*subplace]" aria-label="[*subplace]" data-place="xname"%datalist_subplaces; xattr>
   </div>
   <div class="form-text" id="xname_view" hidden></div>

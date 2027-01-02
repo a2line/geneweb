@@ -42,6 +42,13 @@
  *                       and with an empty term searches them alone
  *   below(input)        element the dropdown opens under (default: input)
  *   pick(input, value)  set the value chosen (default: replaces the value)
+ *   start(input)        entries { value, match, count, about } known without a
+ *                       search: alone in a first column (label start) while
+ *                       the term is too short and until the results come, then
+ *                       at the head of their columns. Each word of the term
+ *                       starts a word of match, count is shown after them,
+ *                       and about is the value whose mark, note and detail
+ *                       they have
  *   suggest(term, input)  entries { value, match, note } listed besides those
  *                       of the index: match, when set, is the text sorting it
  *                       in the columns, and note is shown after it
@@ -89,7 +96,9 @@
     // The address autofill of browsers ignores "off" but not this token; they
     // still list the values typed before
     autocompleteToken: 'one-time-code',
-    labels: { prefix: 'starts with', internal: 'contains', fuzzy: 'approximate' },
+    labels: {
+      start: 'suggested', prefix: 'starts with', internal: 'contains', fuzzy: 'approximate'
+    },
     hints: { navigate: 'navigate', page: 'scroll', select: 'select', close: 'close' },
     result: 'result',
     results: 'results',
@@ -165,14 +174,17 @@
   }
 
   /**
-   * Deduplicate a flat result list and split it into COLUMNS, the entries of
-   * the adapter answering the query by another text (match) before the values
-   * marked, and these before the others.
+   * Deduplicate a flat result list and split it into COLUMNS: the entries of
+   * the adapter known without a search (count), in their order, then those
+   * answering the query by another text (match), the values marked, and the
+   * others.
    */
   function classify(values, query, marked = () => false, extra = new Map()) {
     const q = fold(query);
-    const rank = new Map([...values, ...extra.keys()].filter(v => typeof v === 'string')
-      .map(v => [v, extra.get(v)?.match ? 0 : marked(v) ? 1 : 2]));
+    const counted = v => extra.get(v)?.count !== undefined;
+    const rank = new Map([...[...extra.keys()].filter(counted), ...values, ...extra.keys()]
+      .filter(v => typeof v === 'string')
+      .map(v => [v, counted(v) ? 0 : extra.get(v)?.match ? 1 : marked(v) ? 2 : 3]));
     values = [...rank.keys()].sort((a, b) => rank.get(a) - rank.get(b));
     const words = wordsOf(q);
     const cols = COLUMNS.map(() => []);
@@ -404,6 +416,8 @@
       this.field = null;
       this.cols = [];
       this.sel = { col: 0, row: -1 };
+      this.start = false;   // the entries known without a search are shown
+      this.labels = opts.labels;
 
       this.el = el('div', 'gw-ac-dropdown');
       this.el.id = DROPDOWN_ID;
@@ -418,13 +432,14 @@
         const col = el('div', 'gw-ac-col gw-ac-col-' + c.key);
         const header = el('div', 'gw-ac-col-header');
         const count = el('span', 'gw-ac-count', '0');
-        header.append(el('span', 'gw-ac-col-label', label), count);
+        const title = el('span', 'gw-ac-col-label', label);
+        header.append(title, count);
         const list = el('ul', 'gw-ac-items');
         list.setAttribute('role', 'listbox');
         list.setAttribute('aria-label', label);
         col.append(header, list);
         grid.append(col);
-        this.cols.push({ count, list, values: [] });
+        this.cols.push({ title, count, list, values: [] });
       });
 
       const hints = el('span', 'gw-ac-hints');
@@ -492,17 +507,28 @@
       return this.sel.row >= 0 && c ? c.values[this.sel.row] : undefined;
     }
 
-    show(field, columns, query) {
+    show(field, columns, query, start = false) {
       // An entry reached with the arrows while the results were awaited
       const kept = this.isFor(field) && this.byKeyboard ? this.selectedValue() : undefined;
       if (this.field && this.field !== field) this._setExpanded(false);
       this.field = field;
+      if (start !== this.start) this._setStart(start);
       this._render(columns, query);
       this.el.hidden = false;
       this._setExpanded(true);
       this.position();
       const col = kept === undefined ? -1 : columns.findIndex(values => values.includes(kept));
       if (col >= 0) this._mark(col, columns[col].indexOf(kept));
+    }
+
+    /** One column, of the entries known without a search, or all of them. */
+    _setStart(start) {
+      this.start = start;
+      this.width = 0;
+      this.el.classList.toggle('gw-ac-start', start);
+      const { title, list } = this.cols[0];
+      title.textContent = start ? this.labels.start : this.labels.prefix;
+      list.setAttribute('aria-label', title.textContent);
     }
 
     hide() {
@@ -567,7 +593,8 @@
       const max = vw - 2 * EDGE;
       s.width = 'max-content';
       s.maxWidth = max + 'px';
-      s.minWidth = Math.min(Math.max(r.width, this.minWidth, this.width || 0), max) + 'px';
+      const min = this.start ? COL_WIDTH : this.minWidth;
+      s.minWidth = Math.min(Math.max(r.width, min, this.width || 0), max) + 'px';
 
       // Measure at the preferred size, then fit to the space available
       this.cols.forEach(c => { c.list.style.maxHeight = LIST_MAX + 'px'; });
@@ -628,8 +655,10 @@
           const name = el('span', 'gw-ac-name');
           name.append(highlight(v, query));
           li.append(name);
-          const note = [extra.get(v)?.note, adapter.note?.(v)].filter(Boolean).join(' · ');
+          const entry = extra.get(v);
+          const note = [entry?.note, adapter.note?.(this.field.about(v))].filter(Boolean).join(' · ');
           if (note) li.append(el('span', 'gw-ac-note', note));
+          if (entry?.count) li.append(el('span', 'gw-ac-times', '×' + entry.count));
           if (counted) li.append(el('span', 'gw-ac-records', records.get(v)?.toLocaleString(lang)));
           frag.append(li);
         });
@@ -652,7 +681,7 @@
       if (li.scrollIntoView) li.scrollIntoView({ block: 'nearest' });
       if (!this.field) return;
       this.field.input.setAttribute('aria-activedescendant', li.id);
-      this.info.textContent = this.field.adapter.detail?.(li.dataset.value) ?? '';
+      this.info.textContent = this.field.adapter.detail?.(this.field.about(li.dataset.value)) ?? '';
     }
 
     _setExpanded(open) {
@@ -709,9 +738,14 @@
       return this.cols.some(c => c.length > 0);
     }
 
+    /** The value whose mark, note and detail an entry has. */
+    about(value) {
+      return this.extra.get(value)?.about ?? value;
+    }
+
     /** The adapter gives a tick to a value. */
     marked(value) {
-      return !!this.adapter.mark?.(value, this.input);
+      return !!this.adapter.mark?.(this.about(value), this.input);
     }
 
     /** The text searched: the value, or the part of it the adapter names. */
@@ -725,6 +759,26 @@
 
     _searchable(term) {
       return term.length >= this.mgr.opts.minChars || this._context() !== '';
+    }
+
+    /** The entries of the adapter known without a search, for a term. */
+    _start(term) {
+      const words = wordsOf(fold(term));
+      return (this.adapter.start?.(this.input) || [])
+        .filter(e => words.every(w => (' ' + fold(e.match)).includes(' ' + w)));
+    }
+
+    /** List these entries, or close the menu if there is none. */
+    showStart(term) {
+      const dd = this.mgr.dropdown;
+      if (!dd) return;
+      const entries = this._start(term);
+      if (entries.length && document.activeElement === this.input) {
+        this.extra = new Map(entries.map(e => [e.value, e]));
+        this.records = new Map();
+        const values = entries.map(e => e.value);
+        dd.show(this, COLUMNS.map((_, i) => i ? [] : values), term, true);
+      } else if (dd.isFor(this)) dd.hide();
     }
 
     async search(query) {
@@ -742,7 +796,10 @@
       // Ignore replies to an older query, or for text that has changed since
       if (seq !== this.seq || this._term() !== query) return;
 
-      this.extra = new Map((this.adapter.suggest?.(query, this.input) || []).map(e => [e.value, e]));
+      this.extra = new Map(this._start(query).map(e => [e.value, e]));
+      for (const e of this.adapter.suggest?.(query, this.input) || []) {
+        this.extra.set(e.value, { ...e, ...this.extra.get(e.value) });
+      }
       this.records = new Map(lines.map(entryOf).map(e => [e.value, e.records]));
       this.cols = classify([...this.records.keys()], query, v => this.marked(v), this.extra);
       this.query = query;
@@ -796,9 +853,11 @@
       if (!this._searchable(q)) {
         this.seq++;
         this.cols = COLUMNS.map(() => []);
-        if (dd && dd.isFor(this)) dd.hide();
+        this.showStart(q);
         return;
       }
+      // Until the results come, unless those of the text before are listed
+      if (!this.hasResults()) this.showStart(q);
       this.timer = setTimeout(() => this.search(q), this.mgr.opts.debounceMs);
     }
 
@@ -810,14 +869,16 @@
         if (this._searchable(q)) this.search(q);
       } else if (dd && this.hasResults() && q === this.query) {
         dd.show(this, this.cols, this.query);
-      }
+      } else if (!this._searchable(q)) this.showStart(q);
     }
 
-    /** A click in a filled field lists the entries, as a native datalist. */
+    /** A click in a field lists the entries, as a native datalist. */
     _onClick() {
       const dd = this.mgr.dropdown;
+      if (!dd || dd.isFor(this)) return;
       const q = this._term();
-      if (dd && !dd.isFor(this) && this._searchable(q)) this.search(q);
+      if (this._searchable(q)) this.search(q);
+      else this.showStart(q);
     }
 
     _onKeyDown(e) {
@@ -825,12 +886,13 @@
       if (!dd) return;
 
       if (!dd.isFor(this)) {
+        if (e.key !== 'ArrowDown') return;
         const q = this._term();
-        if (e.key === 'ArrowDown' && this._searchable(q)) {
-          e.preventDefault();
-          if (this.hasResults() && q === this.query) dd.show(this, this.cols, q);
-          else this.search(q);
-        }
+        const searchable = this._searchable(q);
+        if (!searchable) this.showStart(q);
+        else if (this.hasResults() && q === this.query) dd.show(this, this.cols, q);
+        else this.search(q);
+        if (searchable || dd.isFor(this)) e.preventDefault();
         return;
       }
 

@@ -313,6 +313,12 @@ unknown. The form of a person has those of its parents, their marriage first.
   $ kin "m=MOD_IND&p=pierre&n=durand" | grep -oE '"places":\[[^]]*\]'
   "places":["Coutances","Avranches","Granville","Granville","Carteret"]
 
+The place fields suggest these places without any option of the base.
+
+  $ kin "m=MOD_IND&p=pierre&n=durand" | grep -oE 'list="datalist_places"|places: null' | LC_ALL=C sort -u
+  list="datalist_places"
+  places: null
+
 The title of the pages of the pyramids is plain text.
 
   $ for t in "" "&t=D"; do page "m=POP_PYR$t" | grep -c '<title>[^<]*</title>'; done
