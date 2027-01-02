@@ -79,6 +79,24 @@
             (text ? '/' + p.oc + '/' + text : p.oc ? '/' + p.oc : '') + ']]';
     }
 
+    // The persons linked by a form, by their key as written in its fields:
+    // those of the page (upd_family, family_json), then those looked up
+    const persons = new Map();
+
+    function keyOf(fn, sn, oc) {
+        return [fn, sn, oc || '0'].map(v => String(v).trim()).join('|');
+    }
+
+    // The person linked by the row of a selector [pre]_p_selct, with its
+    // birth_place and death_place; null to create or unknown
+    function linked(gate) {
+        if (gate.value !== 'link') return null;
+        const pre = gate.id.slice(0, -'_p_selct'.length);
+        const [fn, sn, oc] = ['_fn', '_sn', '_occ'].map(suffix =>
+            document.getElementById(pre + suffix)?.value ?? '');
+        return persons.get(keyOf(fn, sn, oc)) ?? null;
+    }
+
     // Search dialog of person_picker.txt, a Bootstrap modal, or inside a
     // native <dialog> on a page without Bootstrap (fanchart)
     let dialog = null;
@@ -256,18 +274,20 @@
                 if (gate) delete gate.dataset.pnocChecked;
                 return Promise.resolve();
             }
-            const sig = f + '|' + s + '|' + o;
+            const sig = keyOf(f, s, o);
             if (gate && gate.dataset.pnocChecked === sig) {
                 return Promise.resolve();
             }
             return checkExact(f, s, o).then(p => {
                 const ok = !!p;
+                if (ok) persons.set(sig, p);
                 if (gate) gate.dataset.pnocChecked = sig;
                 paint(ok ? (flash ? 'flash' : 'valid') : 'invalid');
             });
         }
 
         function fill(p, found) {
+            const sig = keyOf(p.fn, p.sn, p.oc);
             fn.value = p.fn;
             sn.value = p.sn;
             oc.value = p.oc;
@@ -278,7 +298,11 @@
             }
             inputs.forEach(el => el.dispatchEvent(new Event('change', { bubbles: true })));
             if (gate) {
-                gate.dataset.pnocChecked = p.fn + '|' + p.sn + '|' + p.oc;
+                // a person picked in the results of a search comes without
+                // its places
+                if (found) (p.birth_place === undefined ? find({ i: p.i }) : Promise.resolve(p))
+                    .then(full => { if (full) persons.set(sig, full); });
+                gate.dataset.pnocChecked = sig;
                 if (gate.value !== 'link') {
                     gate.value = 'link';
                     gate.dispatchEvent(new Event('change', { bubbles: true }));
@@ -349,12 +373,19 @@
 
     window.PersonPicker = {
         open, url, lookup, checkExact, paste, wikiKey, parseGeneWebKey, bindGroup,
-        bindGroups: autoBindGroups
+        bindGroups: autoBindGroups, linked
     };
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => autoBindGroups());
-    } else {
+    function start() {
+        const family = document.getElementById('upd_family');
+        if (family) Object.entries(JSON.parse(family.textContent).persons)
+            .forEach(([key, p]) => persons.set(key, p));
         autoBindGroups();
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+    } else {
+        start();
     }
 })();

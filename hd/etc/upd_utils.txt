@@ -69,7 +69,9 @@
 %end;
 
 %( Datalists of the form fields, filled by the server or GenewebAutocomplete,
-   and the month names of the calendars for upd_form.js (changeCalendar). %)
+   the month names of the calendars for upd_form.js (changeCalendar) and the
+   family of the person, or the persons linked by the form of a family, for
+   person_picker.js and place_input.js (PersonPicker.family_json). %)
 %define;dl(xx)%if;(b.datalist_xx=1)<datalist id="datalist_xx"></datalist>%end;%nn;%end;
 %define;upd_data()
   %apply;dl("fnames")
@@ -90,6 +92,7 @@
     "F": %["-", "[(french revolution month)]0", "[(french revolution month)]1", "[(french revolution month)]2", "[(french revolution month)]3", "[(french revolution month)]4", "[(french revolution month)]5", "[(french revolution month)]6", "[(french revolution month)]7", "[(french revolution month)]8", "[(french revolution month)]9", "[(french revolution month)]10", "[(french revolution month)]11", "[(french revolution month)]12"],
     "H": %["-", "[(hebrew month)]0", "[(hebrew month)]1", "[(hebrew month)]2", "[(hebrew month)]3", "[(hebrew month)]4", "[(hebrew month)]5", "[(hebrew month)]6", "[(hebrew month)]7", "[(hebrew month)]8", "[(hebrew month)]9", "[(hebrew month)]10", "[(hebrew month)]11", "[(hebrew month)]12"]
   }</script>
+  <script type="application/json" id="upd_family">%family_json;</script>
 %end;
 
 %let;frmonths;data-bs-toggle="tooltip" data-bs-html="true" data-bs-trigger="hover focus" data-bs-title="<b>VD</b> [(french revolution month)]0<br><b>BR</b> [(french revolution month)]1<br><b>FM</b> [(french revolution month)]2<br><b>NI</b> [(french revolution month)]3<br><b>PL</b> [(french revolution month)]4<br><b>VT</b> [(french revolution month)]5<br><b>GE</b> [(french revolution month)]6<br><b>FL</b> [(french revolution month)]7<br><b>PR</b> [(french revolution month)]8<br><b>ME</b> [(french revolution month)]9<br><b>TH</b> [(french revolution month)]10<br><b>FT</b> [(french revolution month)]11<br><b>JC</b> [(french revolution month)]12"%in;

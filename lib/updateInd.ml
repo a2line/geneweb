@@ -16,6 +16,24 @@ let string_person_of base p =
   in
   Futil.map_person_ps fp (Driver.sou base) (Driver.gen_person_of_person p)
 
+let parents_places conf base ip =
+  match Driver.get_parents (Driver.poi base ip) with
+  | None -> []
+  | Some ifam ->
+      let fam = Driver.foi base ifam in
+      let father = Driver.poi base (Driver.get_father fam) in
+      let mother = Driver.poi base (Driver.get_mother fam) in
+      let marriage =
+        if
+          Util.authorized_age conf base father
+          && Util.authorized_age conf base mother
+        then Driver.sou base (Driver.get_marriage_place fam)
+        else ""
+      in
+      let birth1, death1 = PersonPicker.places conf base father in
+      let birth2, death2 = PersonPicker.places conf base mother in
+      List.filter (( <> ) "") [ marriage; death1; death2; birth1; birth2 ]
+
 (* Interpretation of template file 'updind.txt' *)
 
 type 'a env =
@@ -116,6 +134,9 @@ and eval_simple_var conf base env p = function
         | _ -> None
       in
       eval_date_var od s
+  | [ "family_json" ] ->
+      let places = parents_places conf base p.key_index in
+      str_val (PersonPicker.family_json ~places conf base)
   | [ "first_name" ] ->
       safe_val (Util.escape_html p.first_name :> Adef.safe_string)
   | [ "first_name_alias" ] -> eval_string_env "first_name_alias" env

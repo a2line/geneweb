@@ -276,6 +276,7 @@ and eval_simple_var conf base env (fam, cpl, des) = function
   | [ "nonce" ] -> eval_string_env "nonce" env
   | [ "divorce" ] -> eval_divorce fam
   | [ "divorce"; s ] -> eval_divorce' fam s
+  | [ "family_json" ] -> str_val (eval_family_json conf base cpl des)
   | "father" :: sl -> eval_key conf base (Adef.father cpl) sl
   | [ "fsources" ] ->
       safe_val (Util.escape_html fam.fsources :> Adef.safe_string)
@@ -324,6 +325,21 @@ and eval_simple_var conf base env (fam, cpl, des) = function
   | [ "fwitness_note" ] -> eval_fwitness_note env fam
   | [ s ] -> eval_default_var conf s
   | _ -> raise Not_found
+
+and eval_family_json conf base cpl des =
+  let linked (fn, sn, oc, create, _) =
+    match create with
+    | Update.Create _ -> None
+    | Update.Link ->
+        Driver.person_of_key base fn sn oc
+        |> Option.map (fun ip ->
+            (Printf.sprintf "%s|%s|%d" fn sn oc, Driver.poi base ip))
+  in
+  let persons =
+    Array.append (Adef.parent_array cpl) des.children
+    |> Array.to_list |> List.filter_map linked
+  in
+  PersonPicker.family_json ~persons conf base
 
 and eval_date_var = Update_util.eval_date_var
 

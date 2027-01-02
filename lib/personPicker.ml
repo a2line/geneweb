@@ -205,6 +205,19 @@ let slash_dates ?(rest = []) conf base p =
   in
   ("birth", `String (slash birth)) :: ("death", `String (slash death)) :: rest
 
+let places conf base p =
+  let place own other =
+    match Driver.sou base own with "" -> Driver.sou base other | pl -> pl
+  in
+  if Util.authorized_age conf base p then
+    ( place (Driver.get_birth_place p) (Driver.get_baptism_place p),
+      place (Driver.get_death_place p) (Driver.get_burial_place p) )
+  else ("", "")
+
+let place_fields ?(rest = []) conf base p =
+  let birth, death = places conf base p in
+  ("birth_place", `String birth) :: ("death_place", `String death) :: rest
+
 let pick_json ?(rest = []) conf base p =
   person_json
     ~rest:(ind_fields ~rest:(slash_dates ~rest conf base p) conf base p)
@@ -240,6 +253,22 @@ let relatives conf base p =
 
 let found_json conf base p = pick_json ~rest:(relatives conf base p) conf base p
 
+let exact_json conf base p =
+  pick_json
+    ~rest:(place_fields ~rest:(relatives conf base p) conf base p)
+    conf base p
+
+let family_json ?(persons = []) ?(places = []) conf base =
+  let person (key, p) =
+    (key, pick_json ~rest:(place_fields conf base p) conf base p)
+  in
+  Util.json_for_script
+    (`Assoc
+       [
+         ("persons", `Assoc (List.map person persons));
+         ("places", `List (List.map (fun pl -> `String pl) places));
+       ])
+
 let search_json conf base =
   let q = Util.p_getenv conf.env "q" |> Option.value ~default:"" in
   let limit =
@@ -263,7 +292,7 @@ let lookup_print conf base =
     | Some "1" ->
         let g k = Util.p_getenv conf.env k |> Option.value ~default:"" in
         let oc = try int_of_string (g "oc") with _ -> 0 in
-        list (found_json conf base)
+        list (exact_json conf base)
           (if g "i" <> "" then
              Util.find_person_in_env conf base ""
              |> Option.to_list

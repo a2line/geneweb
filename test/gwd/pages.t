@@ -280,6 +280,39 @@ The link of a person, pasted in a form, is looked up by its key or its index.
   $ page "m=PNOC_LOOKUP&exact=1&i=999999" | grep -o '^\[\]'
   []
 
+This lookup and the form of a family give the places of the persons linked, the
+one of the baptism or of the burial when that of the birth or of the death is
+unknown. The form of a person has those of its parents, their marriage first.
+
+  $ cat > kin.gw <<EOF
+  > gwplus
+  > 
+  > fam Durand Jean 1700 #bp Granville 1760 #buri #rp Avranches +1725 #mp Coutances Martin Anne 1705 !1705 #pp Carteret 1770 #dp Granville
+  > beg
+  > - h Pierre 1726 #bp Granville 1790 #dp [Le_Bourg]_-_Granville
+  > end
+  > EOF
+  $ gwc -bd . -o kin kin.gw > /dev/null 2>&1
+  $ kin () { ./gwd-cgi.sh "b=kin&$1"; }
+  $ kin "m=PNOC_LOOKUP&exact=1&fn=anne&sn=martin" | grep -oE '"(birth|death)_place":"[^"]*"'
+  "birth_place":"Carteret"
+  "death_place":"Granville"
+  $ kin "m=MOD_FAM&p=jean&n=durand&f=1" | grep 'id="upd_family"' |
+  > grep -oE '"(persons|[^"]*\|[0-9]+)":|"(birth|death)_place":"[^"]*"|"places":\[[^]]*\]'
+  "persons":
+  "Jean|Durand|0":
+  "birth_place":"Granville"
+  "death_place":"Avranches"
+  "Anne|Martin|0":
+  "birth_place":"Carteret"
+  "death_place":"Granville"
+  "Pierre|Durand|0":
+  "birth_place":"Granville"
+  "death_place":"[Le Bourg] - Granville"
+  "places":[]
+  $ kin "m=MOD_IND&p=pierre&n=durand" | grep -oE '"places":\[[^]]*\]'
+  "places":["Coutances","Avranches","Granville","Granville","Carteret"]
+
 The title of the pages of the pyramids is plain text.
 
   $ for t in "" "&t=D"; do page "m=POP_PYR$t" | grep -c '<title>[^<]*</title>'; done
