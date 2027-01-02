@@ -493,12 +493,16 @@
     }
 
     show(field, columns, query) {
+      // An entry reached with the arrows while the results were awaited
+      const kept = this.isFor(field) && this.byKeyboard ? this.selectedValue() : undefined;
       if (this.field && this.field !== field) this._setExpanded(false);
       this.field = field;
       this._render(columns, query);
       this.el.hidden = false;
       this._setExpanded(true);
       this.position();
+      const col = kept === undefined ? -1 : columns.findIndex(values => values.includes(kept));
+      if (col >= 0) this._mark(col, columns[col].indexOf(kept));
     }
 
     hide() {
@@ -786,11 +790,12 @@
     _onInput() {
       if (this.selecting) return;
       const q = this._term();
+      const dd = this.mgr.dropdown;
       clearTimeout(this.timer);
+      if (dd) dd.byKeyboard = false;   // an entry selected before is no longer meant
       if (!this._searchable(q)) {
         this.seq++;
         this.cols = COLUMNS.map(() => []);
-        const dd = this.mgr.dropdown;
         if (dd && dd.isFor(this)) dd.hide();
         return;
       }

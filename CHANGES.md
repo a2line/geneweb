@@ -144,6 +144,8 @@
   the person picker: a wiki link or the URL of a page of the person. It replaces
   the person of the line, green when the person exists, else red.
 - The person picker sorts the namesakes by date.
+- An entry of the autocompletion reached with the arrows stays selected when the
+  results arrive: Enter pressed just after them submitted the form.
 - The date of a civil marriage is checked as that of a marriage: before the
   birth, after the death, too young or too old.
 - A date known as an interval ("between 1805 and 1825", "1805 or 1825", a year
