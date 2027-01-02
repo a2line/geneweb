@@ -39,6 +39,7 @@ depth: É, é and E are the same letter, Œ is O then E.
   $ echo "book_max_results=5" >> places.gwf
   $ groups () { page $1 "MOD_DATA&data=place&$2" | grep -oE 'aria-label="[0-9]+ [a-z ]+ “[^”]+”"' | sed 's/[^0-9]*\([0-9]*\).*“\(.*\)”"/\2 \1/'; }
   $ entries () { page $1 "MOD_DATA&data=place&$2" | grep -o 'data-entry="[^"]*"' | cut -d '"' -f 2; }
+  $ steps () { page $1 "MOD_DATA&data=place&$2" | grep -A1 'class="sub-char .*monospace' | grep -o '&s=[^"]*'; }
   $ groups places s=
   B 3
   E 5
@@ -68,10 +69,27 @@ The links with an accent open the same pages, those of a range of groups too.
   Épinal
   Etampes
   Étampes
-  $ page places "MOD_DATA&data=place&s=étam" | grep -oE 'data=place&s=[^"&]*">[^<]*</a>'
-  data=place&s=E">E</a>
-  data=place&s=Et">Et</a>
-  data=place&s=Eta">Eta</a>
+
+The path of a page has the beginnings where there is a choice: all the entries
+in Ev go on with an r.
+
+  $ steps places s=évro
+  &s=E
+  &s=Evr
+
+An index whose entries all go on with the same letters opens where they part.
+
+  $ base Saint-Brieuc Saint-Denis Saint-Dizier Saint-Malo Saint-Omer Rennes > saints.gw
+  $ gwc -bd . saints.gw > /dev/null 2>&1
+  $ echo "book_max_results=5" >> saints.gwf
+  $ groups saints s=S
+  Saint-B 1
+  Saint-D 2
+  Saint-M 1
+  Saint-O 1
+  $ steps saints s=Saint-De
+  &s=Saint-
+  &s=Saint-D
 
 An entry corrected takes its place in its group.
 
@@ -103,9 +121,8 @@ written; the links and the corrections stay in this view.
   Ét 1
   Év 2
   $ entries places "s=et&split=on"
-  $ page places "MOD_DATA&data=place&s=Eta&split=on" | grep -oE 'data=place&s=[^">]*">[^<]*</a>'
-  data=place&s=E&split=on">E</a>
-  data=place&s=Et&split=on">Et</a>
+  $ steps places "s=Bez&split=on"
+  &s=B&split=on
   $ evron=$(key places "MOD_DATA&data=place&s=Évro&split=on")
   $ page places "MOD_DATA_OK&ajax=1&data=place&key=$evron&s=Év&split=on&nx_input=Evron" | grep -oE '"success":[a-z]*|"place":null|&s=[^#]*#'
   "success":true
